@@ -1027,13 +1027,15 @@ footer a:hover{color:var(--accent)}
       }
       paint();
       refreshHead();
-      loadRest();
+      // 内联快照本身已经含 jobs/exam，先不联网覆盖；只有确认远端更新时才由下面的分支去拉
+      if(!window.__FEED__) loadRest();
       jumpToHash();
       if(window.__FEED__ && MIRRORS.length){
         tryEach(MIRRORS).then(function(fresh){
           var a=((applied.stats&&applied.stats.today)||''),
               b=((fresh.stats&&fresh.stats.today)||'');
-          if(!b || b===a || !(fresh.items&&fresh.items.length)) return;
+          // 只接受比手里这份更新的数据：快照比线上新时（离线包刚打好、线上还没更新）不能被降级
+          if(!b || b<=a || !(fresh.items&&fresh.items.length)) return;
           window.__FEED__=null;
           var list2=(fresh.items||[]).filter(function(x){
             return x.bucket==='头条' || x.bucket==='列表';
