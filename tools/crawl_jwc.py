@@ -209,6 +209,59 @@ def parse_list_eieug(page_url: str) -> list:
     return uniq
 
 
+def parse_list_eie(page_url: str) -> list:
+    """电信学部新站（eie.xjtu.edu.cn，2026 年改版的「AI 网站」）。
+
+    旧站 eieug.xjtu.edu.cn（本科教学网）最后一篇停在 2025-06-12，等于是废掉了。
+    新站的列表页长这样，跟旧站完全不是一套模板：
+
+        <ul class="lt8"><li>
+          <a href="javascript:;" data-href="info/1005/4941.htm">
+            <div class="h4w"><h4 class="l1 h4s1">标题</h4>
+              <h6 class="h6s1"><i class="swi-uniE985"></i>2026.10.29</h6></div>
+            <p class="l2 ps2">摘要…</p>
+          </a>
+        </li></ul>
+
+    两个坑：① 真实链接在 data-href 里，href 是 javascript:;，拿 href 会全是空链接；
+    ② 日期写成 2026.10.29，不是 2026-10-29。摘要页面已经给了，不必再进详情页。
+    """
+    h = fetch(page_url)
+    out = []
+    for block in re.findall(r"(?is)<li[^>]*>(.*?)</li>", h):
+        if "info/1005/" not in block:
+            continue
+        mh = re.search(r'data-href="([^"]+)"', block)
+        mt = re.search(r"(?is)<h4[^>]*>(.*?)</h4>", block)
+        md = re.search(r"(20\d{2})\.(\d{1,2})\.(\d{1,2})", block)
+        if not (mh and mt and md):
+            continue
+        title = to_text(mt.group(1)).strip()
+        if not title:
+            continue
+        # 师资招聘（海外优青、教授/副教授招聘）不是学生能用的，直接跳过
+        if any(k in title for k in ("海外优青", "教师招聘", "博士后", "人才招聘", "诚聘")):
+            continue
+        mp = re.search(r'(?is)<p class="l2 ps2"[^>]*>(.*?)</p>', block)
+        seed = to_text(mp.group(1)).strip() if mp else ""
+        out.append({
+            "category_raw": guess_cat_xsc(title),
+            "title": title.rstrip("…").strip(),
+            "url": urljoin(page_url, mh.group(1)),
+            "published_at": "%s-%02d-%02d" % (md.group(1), int(md.group(2)), int(md.group(3))),
+            # 新站的详情页没有「信息来源 / 发布日期」那行元信息，crawl_detail()
+            # 靠它定位正文会失败，所以把列表页现成的摘要先带过去当兜底。
+            "summary_seed": seed,
+        })
+    seen, uniq = set(), []
+    for it in out:
+        if it["url"] in seen:
+            continue
+        seen.add(it["url"])
+        uniq.append(it)
+    return uniq
+
+
 # ============================================================================
 # 书院：每个书院的网站是同一套建站系统，长得几乎一样，所以写一个通用解析器
 #   彭康  <span class="time">2026-10-16</span> <a href="info/1070/2645.htm">标题</a>
@@ -427,6 +480,12 @@ def crawl_detail(item: dict, today: date, source_name: str = "教务处") -> dic
         # 网页把每个字塞进独立 span，抽出来全是"学 院（部 、 中心 ）"这种空格，去掉
         tail = re.sub(r"(?<=[\u4e00-\u9fff0-9%])[ \u3000]+(?=[\u4e00-\u9fff0-9%])", "", tail)
         excerpt = tail[:110].strip()
+    # 有些新站（电信学部 AI 网站）详情页干脆没有「信息来源/发布日期」这行元信息，
+    # 上面按锚点切正文就会切空 —— 退回到列表页带过来的摘要。
+    if not excerpt:
+        seed = (item.get("summary_seed") or "").strip()
+        seed = re.sub(r"(?<=[\u4e00-\u9fff0-9%])[ \u3000]+(?=[\u4e00-\u9fff0-9%])", "", seed)
+        excerpt = seed[:110]
     item["summary"] = excerpt or None
 
     # 有的站（电信学部本科教学网）列表页只写"06-12"不写年份，
@@ -1145,7 +1204,7 @@ def bytedance_jobs(_url=None, max_items: int = 20) -> list:
 SOURCES = [
     {"name": "教务处", "url": LIST_URL, "parser": parse_list, "key": "jwc"},
     {"name": "学生处", "url": "https://xsc.xjtu.edu.cn/xgdt/tzgg.htm", "parser": parse_list_xsc, "key": "xsc"},
-    {"name": "电信学部", "url": "http://eieug.xjtu.edu.cn/tzgg.htm", "parser": parse_list_eieug, "key": "eieug"},
+    {"name": "电信学部", "url": "https://eie.xjtu.edu.cn/tzgg.htm", "parser": parse_list_eie, "key": "eieug"},
     {"name": "南洋书院", "url": "http://nanyang.xjtu.edu.cn/xwtz/tzgg.htm", "parser": parse_list_nanyang, "key": "ny"},
     {"name": "华为招聘", "url": HUAWEI_JOB_API, "parser": huawei_jobs, "key": "huawei", "detail": False},
     {"name": "小米招聘", "url": XIAOMI_JOB_API, "parser": xiaomi_jobs, "key": "xiaomi", "detail": False},
