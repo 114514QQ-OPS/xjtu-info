@@ -1,0 +1,50 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//infocha//xjtu-info//CN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:大学生信息网 · 截止提醒
+X-WR-TIMEZONE:Asia/Shanghai
+BEGIN:VEVENT
+UID:e8e9e989a608344f@xjtu-info
+DTSTAMP:20261204T090028Z
+DTSTART;VALUE=DATE:20261212
+SUMMARY:全国大学英语四、六级笔试考前提示
+DESCRIPTION:各位考生： 2026年下半年全国大学英语四、六级笔试（下称 CET ）将于12月12日（周六） 进行。 考试时间： CET4为9 ∶ 00 — 11 ∶ 20 ； CET6为15:00 — 17 ： 25 。 为确保考试\nhttps://jwc.nwu.edu.cn/info/1034/11274.htm
+URL:https://jwc.nwu.edu.cn/info/1034/11274.htm
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:明天截止：全国大学英语四、六级笔试考前提示
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:54d4d482dabaac8e@xjtu-info
+DTSTAMP:20261204T090028Z
+DTSTART;VALUE=DATE:20261212
+SUMMARY:关于聘请全国大学英语四、六级考试监考人员的通知
+DESCRIPTION:各学院及有关单位： 2026年下半年全国大学英语四、六级笔试将于12月12日（周六） 进行 （四级： 9:00 — 11:20 ；六级： 15:00 — 17:25 ） ，我校考点将有10900余名考生分别在长安校区和太\nhttps://jwc.nwu.edu.cn/info/1034/11261.htm
+URL:https://jwc.nwu.edu.cn/info/1034/11261.htm
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:明天截止：关于聘请全国大学英语四、六级考试监考人员的通知
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:17f9e0ab1be6ca8a@xjtu-info
+DTSTAMP:20261204T090028Z
+DTSTART;VALUE=DATE:20270115
+SUMMARY:2026—2027学年第一学期期末考试工作安排
+DESCRIPTION:各学院及相关单位 : 为切实做好2026-2027学年第一学期期末考试工作 ，现将有关事项安排如下 : 一、考试时间安排1. 考查类或开卷考试类专业课程 ，考试时间安排在2026年12月28日— 12月31日（第18教学\nhttps://jwc.nwu.edu.cn/info/1034/11275.htm
+URL:https://jwc.nwu.edu.cn/info/1034/11275.htm
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:明天截止：2026—2027学年第一学期期末考试工作安排
+END:VALARM
+END:VEVENT
+END:VCALENDAR
