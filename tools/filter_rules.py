@@ -357,14 +357,52 @@ GROUP_BY_CATEGORY: dict[str, str] = {"招聘": "就业", "华为": "就业", "�
 _CITY_SPLIT = re.compile(r"[·、/，,\s]+")
 
 
+_CITY_STOP = {"中国", "研发族", "法务与合规族", "销售族", "供应链", "职能", "应届生"}
+
+
 def split_cities(text) -> list:
-    """从「深圳市」「上海市·西安市」这种字符串里拆出城市列表。"""
+    """从「深圳市」「上海市·西安市」「中国·济南 · 法务与合规族 · 3 年经验。1、负责…」里拆城市。
+
+    岗位摘要的写法是「国家·城市 · 职族 · N 年经验。岗位描述…」，
+    所以按分隔符切完还要：遇到带句号的片段就停（后面是描述），
+    丢掉带数字的（年限/薪资）、超过 4 字的（职族名）、以及已知的非城市词。
+    """
     out = []
     for t in _CITY_SPLIT.split(str(text or "")):
         t = t.strip()
-        if 2 <= len(t) <= 8 and t not in out:
+        if not t:
+            continue
+        if "。" in t:
+            break
+        if not (2 <= len(t) <= 4) or any(ch.isdigit() for ch in t):
+            continue
+        if t in _CITY_STOP or t[-1] in "类族岗":
+            continue
+        if t not in out:
             out.append(t)
     return out[:8]
+
+
+_EXP_RE = re.compile(r"(\d{1,2})\s*年(?:以上)?(?:工作)?经验")
+
+
+def need_exp(item: dict):
+    """从岗位摘要里猜最低工作年限（年）。猜不到返回 None。
+
+    小米/华为/比亚迪的岗位接口不单独给这个字段，但摘要开头几乎都是
+    「中国·西安 · 研发族 · 3 年经验。1、负责…」这种写法——直接正则捞。
+    「经验不限」「应届」一律记 0，方便页面区分「应届可投」。
+    """
+    text = f"{item.get('summary') or ''} {item.get('title') or ''} {item.get('job_type') or ''}"
+    if "经验不限" in text or "应届" in text:
+        return 0
+    m = _EXP_RE.search(text)
+    if m:
+        try:
+            return int(m.group(1))
+        except ValueError:
+            return None
+    return None
 
 
 def initials(text: str) -> str:
@@ -453,6 +491,11 @@ def process(raw: list, grade: str = "大一", today: date | None = None, input_p
             first["deadline"] = it.get("deadline")
         first["variants"] = first.get("variants", 0) + 1
     for it in merged:
+        # 先抽经验年限：摘要下一步会被城市串覆盖，晚了就看不见「3 年经验」了
+        if it.get("group") == "就业":
+            exp = need_exp(it)
+            if exp is not None:
+                it["need_exp"] = exp
         if it.get("cities"):
             it["summary"] = " · ".join(it["cities"][:6])
     kept = merged
@@ -474,10 +517,11 @@ def process(raw: list, grade: str = "大一", today: date | None = None, input_p
 
     result.sort(key=sk)
 
-    # 「考试」大类不来自爬虫，是一份人工维护的目录（exams.json）：
+    # 「考试 / 竞赛 / 升学」三个大类不来自爬虫，是人工维护的目录：
     # 报名入口、官网、往年时间规律。它们不参与打分和筛选，直接进列表。
-    exams = load_exams(input_path)
-    result.extend(exams)
+    result.extend(load_static(input_path, "exams.json", "考试", "exam", "考试入口"))
+    result.extend(load_static(input_path, "competitions.json", "竞赛", "comp", "竞赛目录"))
+    result.extend(load_static(input_path, "shengyue.json", "升学", "admit", "升学目录"))
 
     stats = {
         "today": today.isoformat(),
@@ -574,25 +618,31 @@ def load(path: str) -> list:
     return data if isinstance(data, list) else data.get("items", [])
 
 
-def load_exams(near: str | None = None) -> list:
-    """读人工维护的考试目录。找不到文件就返回空列表，不影响主流程。"""
+def load_static(near: str | None, filename: str, default_group: str,
+                kind: str, source: str) -> list:
+    """读一份人工维护的目录（exams.json / competitions.json / shengyue.json）。
+
+    这类条目不来自爬虫，没有截止日期、不参与打分，直接进列表：
+    报名入口、官网、往年时间规律。找不到文件就返回空列表，不影响主流程。
+    """
     cands = []
     if near:
-        cands.append(Path(near).resolve().parent / "exams.json")
-    cands.append(Path(__file__).resolve().parent.parent / "exams.json")
-    cands.append(Path.cwd() / "exams.json")
+        cands.append(Path(near).resolve().parent / filename)
+    cands.append(Path(__file__).resolve().parent.parent / filename)
+    cands.append(Path.cwd() / filename)
     path = next((p for p in cands if p.exists()), None)
     if path is None:
         return []
 
-    out = []
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception:                      # noqa: BLE001 —— 目录坏了就当没有，不让整条流水线挂
         return []
+    out = []
     for e in (data.get("items") if isinstance(data, dict) else data) or []:
         if not isinstance(e, dict) or not e.get("title"):
             continue
+        grp = e.get("group") or default_group
         out.append({
             "id": e.get("id") or e["title"],
             "title": e["title"],
@@ -608,18 +658,23 @@ def load_exams(near: str | None = None) -> list:
             "audience": e.get("audience") or ["不限"],
             "category": e.get("category") or "其他",
             "category_raw": e.get("category") or "其他",
-            "group": "考试",
-            "kind": "exam",
+            "group": grp,
+            "kind": kind,
+            "level": e.get("level"),
             "professional": bool(e.get("professional")),
-            "source": "考试入口",
-            "source_type": "考试入口",
+            "source": source,
+            "source_type": source,
             "bucket": "列表",
             "score": 10,
             "days_left": None,
             "scores": {"relevance": 3, "action": 3, "urgency": 1, "authority": 3},
-            "reason": "常设考试入口（人工维护，不参与筛选）",
+            "reason": "常设入口（人工维护，不参与筛选）",
         })
     return out
+
+
+def load_exams(near: str | None = None) -> list:
+    return load_static(near, "exams.json", "考试", "exam", "考试入口")
 
 
 # ---------------------------------------------------------------------------
@@ -634,6 +689,8 @@ SLIM_KEYS = (
     "jobcat", "subcat", "job_type", "kind", "window", "tips", "res",
     "cities", "variants", "is_new", "py",
     "register_url", "site_url", "professional",
+    # 附件（详情页抽出来的 pdf/doc/xls 直链）、岗位最低年限、竞赛级别、有没有正文可展开
+    "atts", "need_exp", "level", "hasbody",
 )
 
 
@@ -652,16 +709,27 @@ def write_split(out: dict, output_path: str) -> dict:
 
     feed.json          统计 + 学校通知（首屏，几十 KB）
     feed-jobs.json     就业（点「就业」时才拉）
-    feed-exam.json     考试
+    feed-exam.json     考试 + 竞赛 + 升学（这三个都是人工目录，体量小，合一个文件）
+    feed-body.json     正文片段（点「展开」时才拉，键是条目 id）
     feed-archive.json  归档（默认不加载）
     """
     base = Path(output_path).resolve().parent
     items = out.get("items") or []
+    manual_groups = ("考试", "竞赛", "升学")
+
+    # 有正文的条目先打标，页面才知道哪条能「展开」
+    bodies = {}
+    for x in items:
+        body = (x.get("body_text") or "").strip()
+        if body and x.get("bucket") != "归档":
+            x["hasbody"] = True
+            bodies[x["id"]] = body[:1200]
+
     groups = {
         "feed.json": [x for x in items
                       if (x.get("group") or "学校通知") == "学校通知" and x.get("bucket") != "归档"],
         "feed-jobs.json": [x for x in items if x.get("group") == "就业" and x.get("bucket") != "归档"],
-        "feed-exam.json": [x for x in items if x.get("group") == "考试"],
+        "feed-exam.json": [x for x in items if x.get("group") in manual_groups],
         "feed-archive.json": [x for x in items if x.get("bucket") == "归档"],
     }
     sizes = {}
@@ -672,6 +740,10 @@ def write_split(out: dict, output_path: str) -> dict:
         text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         (base / name).write_text(text, encoding="utf-8")
         sizes[name] = round(len(text.encode()) / 1024, 1)
+
+    body_text = json.dumps(bodies, ensure_ascii=False, separators=(",", ":"))
+    (base / "feed-body.json").write_text(body_text, encoding="utf-8")
+    sizes["feed-body.json"] = round(len(body_text.encode()) / 1024, 1)
     return sizes
 
 
