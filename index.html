@@ -377,6 +377,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .feed,.item,.item .body,.desc,.title{min-width:0}
 .item{grid-template-columns:56px minmax(0,1fr)}
 .title,.desc,.atts,.atts a,.bodyslot{overflow-wrap:anywhere;word-break:break-word}
+.schools{display:flex;flex-wrap:wrap;gap:5px}
+.schools .chip{text-decoration:none;cursor:pointer}
 #cal,.cm,.cal-grid{max-width:100%;min-width:0}
 </style>
 </head>
@@ -397,6 +399,10 @@ html,body{max-width:100%;overflow-x:hidden}
     </div>
 
     <nav class="tree">
+      <div class="tsec" id="schline">
+        <h3 class="th">学校</h3>
+        <div class="schools" id="schools"></div>
+      </div>
       <div class="tsec">
         <h3 class="th">范围</h3>
         <div class="groups" id="groups"></div>
@@ -670,7 +676,14 @@ html,body{max-width:100%;overflow-x:hidden}
         +'明年 3 月春招开了，岗位会自动出现在这里。子类那一排是公司——以后接第二家、第三家，'
         +'标签会自己长出来，不用改页面。';
     }else{
-      empty.innerHTML='<b>没有匹配的通知</b>换个关键词试试，或点「全部」';
+      // 切到别的学校时，整站空 ≠ 搜不到：把 index.json 里那所学校的原因写出来
+      var nz=(typeof SCHOOL_NOTE==='string' && SCHOOL_NOTE) ? SCHOOL_NOTE : '';
+      if(!arr.length && SCH!=='xjtu' && nz){
+        empty.innerHTML='<b>这所学校现在没有到期内容</b>'+esc(nz)
+          +'<br>空不代表没抓——栏目停更是事实，写在数字旁边比藏起来好。';
+      }else{
+        empty.innerHTML='<b>没有匹配的通知</b>换个关键词试试，或点「全部」';
+      }
     }
   }
 
@@ -987,12 +1000,26 @@ html,body{max-width:100%;overflow-x:hidden}
     items: function(){ return items; }
   };
 
+  // 学校：?s=<code> 决定看哪一所；选过的记在本地，下次直接进这所
+  var SCH = (function(){
+    try{
+      var q = new URLSearchParams(location.search).get('s');
+      if(q) return q;
+      return localStorage.getItem('xjtu-info.school') || 'xjtu';
+    }catch(e){ return 'xjtu'; }
+  })();
+  try{ localStorage.setItem('xjtu-info.school', SCH); }catch(e){}
+  var BASE = (SCH === 'xjtu') ? '' : 'data/' + SCH + '/';
+  document.documentElement.setAttribute('data-school', SCH);
+
   // 数据加载：主源是本站 feed.json；打不开时依次试备用镜像（跨域也放行，靠 CORS）
   var MIRRORS = window.__MIRRORS__ || [
     'https://114514qq-ops.github.io/xjtu-info/feed.json',
     'https://cdn.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/feed.json',
     'https://fastly.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/feed.json'
   ];
+  // 镜像只有总站那份；其他学校直接从本站取
+  if(SCH !== 'xjtu') MIRRORS = [];
   function fetchFeed(url){
     return fetch(url,{cache:'no-store'}).then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
@@ -1010,18 +1037,19 @@ html,body{max-width:100%;overflow-x:hidden}
   if(window.__FEED__){
     initial = Promise.resolve(window.__FEED__);
   } else if(location.protocol === 'file:'){
-    initial = tryEach(MIRRORS);
+    initial = MIRRORS.length ? tryEach(MIRRORS) : fetchFeed(BASE + 'feed.json');
   } else {
-    initial = fetchFeed('feed.json').catch(function(){ return tryEach(MIRRORS); });
+    initial = fetchFeed(BASE + 'feed.json').catch(function(){ return MIRRORS.length ? tryEach(MIRRORS) : Promise.reject(new Error('加载失败')); });
   }
 
   // 首屏只下 feed.json（学校通知，几 KB）；就业/考试单独拉，拉完并进同一份 list0 再重画
   function loadRest(){
-    var base = (location.protocol === 'file:') ? 'https://114514qq-ops.github.io/xjtu-info/' : '';
+    var base = (location.protocol === 'file:') ? 'https://114514qq-ops.github.io/xjtu-info/' : BASE;
     ['feed-jobs.json','feed-exam.json'].forEach(function(f){
-      var urls = [base + f];
-      if(base) urls.push('https://cdn.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/' + f);
-      else urls.push('https://cdn.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/' + f);
+      // 只有总站有 jsDelivr 镜像；分校直接读本站目录
+      var urls = (SCH === 'xjtu')
+        ? [base + f, 'https://cdn.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/' + f]
+        : [base + f];
       tryEach(urls).then(function(d){
         var seen = {}, added = 0;
         list0.forEach(function(x){ seen[x.id] = 1; });
@@ -1103,6 +1131,26 @@ html,body{max-width:100%;overflow-x:hidden}
       }
     })
     .catch(function(err){
+      // 学校根本没接入（index.json 里 ok:false）就别报「网络失败」，那是两回事
+      if(SCH!=='xjtu'){
+        return fetch('data/index.json',{cache:'no-cache'}).then(function(r){return r.json();})
+          .then(function(d){
+            var me=null;
+            (d.schools||[]).forEach(function(s){ if(s.code===SCH) me=s; });
+            if(me && !me.ok){
+              var em2=document.getElementById('empty');
+              if(em2){
+                em2.style.display='block';
+                em2.innerHTML='<b>这所学校还没接入</b>'+esc(me.note||'')
+                  +'<br>侧栏「学校」里点一下别的，或者回到「西交」。';
+              }
+              return;
+            }
+            throw err;
+          });
+      }
+      throw err;
+    }).catch(function(err){
       var box=document.createElement('div');
       box.className='loaderr';
       box.innerHTML='<b>数据没拉到</b>（'+esc(err.message)+'）'
@@ -1213,7 +1261,7 @@ if ('serviceWorker' in navigator) {
   function loadBodies(){
     if(window.__BODY__){ BODY=window.__BODY__; return Promise.resolve(BODY); }
     if(BODY_P) return BODY_P;
-    BODY_P=fetch('feed-body.json',{cache:'no-cache'})
+    BODY_P=fetch(BASE + 'feed-body.json',{cache:'no-cache'})
       .then(function(r){ return r.ok?r.json():{}; })
       .then(function(d){ BODY=d||{}; return BODY; })
       .catch(function(){ BODY={}; return BODY; });
@@ -1308,6 +1356,57 @@ if ('serviceWorker' in navigator) {
     var clr=box.querySelector('[data-d=""]');
     if(clr) clr.onclick=function(){ window.CALDAY=null; __R(); drawCal(); };
   }
+
+  // 学校切换：清单来自 data/index.json，点一下换 ?s=<code>
+  // 自带 esc/当前学校，不依赖上面的闭包（这段可能被当成独立作用域执行）
+  (function renderSchools(){
+    var box=document.getElementById('schools');
+    var line=document.getElementById('schline');
+    if(!box||!line) return;
+    function e(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    }); }
+    var curNow='xjtu';
+    try{
+      curNow=new URLSearchParams(location.search).get('s')
+          || localStorage.getItem('xjtu-info.school') || 'xjtu';
+    }catch(err){}
+    fetch('data/index.json',{cache:'no-cache'}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(d){
+      var arr=(d&&d.schools)||[];
+      if(arr.length<2){ line.hidden=true; return; }
+      var html='';
+      arr.forEach(function(s){
+        var n=(s.count|0);
+        html += '<button class="chip" aria-pressed="'+(s.code===curNow)+'" data-sch="'+e(s.code)+'"'
+              + ' title="'+e(s.note||s.name)+'">'+e(s.short||s.name)
+              + '<span class="n">'+(n||'—')+'</span></button>';
+      });
+      box.innerHTML=html;
+      // 当前学校若 0 条，把 index.json 里的 note 直接补到空状态上（列表已经画完了）
+      var me=null;
+      arr.forEach(function(s){ if(s.code===curNow) me=s; });
+      window.SCHOOL_NOTE=(me&&me.note)||'';
+      var em=document.getElementById('empty');
+      if(em && em.style.display!=='none' && me && !(me.count|0) && me.note){
+        em.innerHTML='<b>这所学校现在没有到期内容</b>'+e(me.note)
+          +'<br>空不代表没抓——栏目停更是事实，写在数字旁边比藏起来好。';
+      }
+      Array.prototype.forEach.call(box.children,function(b){
+        b.onclick=function(){
+          var c=b.dataset.sch;
+          if(c===curNow) return;
+          try{ localStorage.setItem('xjtu-info.school',c); }catch(err2){}
+          location.search='?s='+encodeURIComponent(c);
+        };
+      });
+    }).catch(function(err){
+      line.hidden=true;
+      try{ console.warn('[schools]',err); }catch(err3){}
+    });
+  })();
 })();
 </script>
 </body>
