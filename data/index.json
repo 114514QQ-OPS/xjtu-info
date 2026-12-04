@@ -1,0 +1,121 @@
+{
+ "schools": [
+  {
+   "code": "xjtu",
+   "name": "西安交通大学",
+   "short": "西交",
+   "city": "西安",
+   "count": 9,
+   "ok": true,
+   "fetched": "2026-12-04",
+   "root": true
+  },
+  {
+   "code": "xidian",
+   "name": "西安电子科技大学",
+   "short": "西电",
+   "city": "西安",
+   "count": 4,
+   "ok": true,
+   "fetched": "2026-12-04",
+   "note": null,
+   "sources": [
+    {
+     "name": "教务处",
+     "listed": 13,
+     "taken": 13,
+     "ok": true,
+     "error": null,
+     "stale": null
+    }
+   ]
+  },
+  {
+   "code": "nwu",
+   "name": "西北大学",
+   "short": "西大",
+   "city": "西安",
+   "count": 8,
+   "ok": true,
+   "fetched": "2026-12-04",
+   "note": null,
+   "sources": [
+    {
+     "name": "教务处",
+     "listed": 20,
+     "taken": 16,
+     "ok": true,
+     "error": null,
+     "stale": null
+    }
+   ]
+  },
+  {
+   "code": "chd",
+   "name": "长安大学",
+   "short": "长大",
+   "city": "西安",
+   "count": 0,
+   "ok": true,
+   "fetched": "2026-12-04",
+   "note": "已接入，但公开栏目最后更新是 2026-05-09，近 60 天内没有新通知",
+   "sources": [
+    {
+     "name": "教务处",
+     "listed": 14,
+     "taken": 14,
+     "ok": true,
+     "error": null,
+     "stale": null
+    },
+    {
+     "name": "学科竞赛",
+     "listed": 14,
+     "taken": 14,
+     "ok": true,
+     "error": null,
+     "stale": null
+    }
+   ]
+  },
+  {
+   "code": "nwpu",
+   "name": "西北工业大学",
+   "short": "西工大",
+   "city": "西安",
+   "count": 0,
+   "ok": true,
+   "fetched": "2026-12-04",
+   "note": "已接入，但公开栏目最后更新是 2026-08-27，近 60 天内没有新通知",
+   "sources": [
+    {
+     "name": "校园公告",
+     "listed": 20,
+     "taken": 16,
+     "ok": true,
+     "error": null,
+     "stale": null
+    }
+   ]
+  },
+  {
+   "code": "snnu",
+   "name": "陕西师范大学",
+   "short": "陕师大",
+   "city": "西安",
+   "count": 0,
+   "ok": false,
+   "note": "通知公告走 xlist.jsp?wbtreeid=NNNN，正确栏目 id 未找到"
+  },
+  {
+   "code": "nwafu",
+   "name": "西北农林科技大学",
+   "short": "西农",
+   "city": "杨凌",
+   "count": 0,
+   "ok": false,
+   "note": "jwc.nwafu.edu.cn 与 jwc.nwsuaf.edu.cn 均返回 503（WAF）"
+  }
+ ],
+ "updated": "2026-12-04"
+}
