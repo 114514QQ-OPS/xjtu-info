@@ -119,6 +119,118 @@ def parse_list(page_url: str) -> list:
     return uniq
 
 
+DATE_PATS = (
+    r"(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})",
+    r"(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日",
+    r"\[(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\]",
+)
+TAIL_DATE = re.compile(r"\s*(20\d{2})[-/年.]\d{1,2}[-/月.]\d{1,2}日?\s*$")
+
+
+def _norm_date(text: str):
+    """从一段文字里找发布日期，兼容 2026-11-26 / 2026.11.26 / 2026年11月26日。"""
+    for pat in DATE_PATS:
+        m = re.search(pat, text)
+        if not m:
+            continue
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return "%04d-%02d-%02d" % (y, mo, d)
+    return None
+
+
+def _rows_from_html(h: str) -> list:
+    """把页面切成「行」：优先 <li>，其次 <tr>，都不够就按 <a> 前后文兜底。"""
+    body = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h)
+    rows = []
+    for tag in ("li", "dd", "tr"):
+        rows += re.findall(r"(?is)<%s[^>]*>(.*?)</%s>" % (tag, tag), body)
+    if len(rows) >= 5:
+        return rows
+    out = []
+    for m in re.finditer(r"(?is)<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>", body):
+        out.append(body[m.start():m.start() + 520])
+    return out
+
+
+def _pick_title(block: str):
+    anchors = re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", block)
+    best = None
+    for href, raw in anchors:
+        if href.startswith(("javascript", "#", "mailto")):
+            continue
+        t = to_text(raw)
+        if len(t) < 8 or len(t) > 120:
+            continue
+        if best is None or len(t) > len(best[1]):
+            best = (href, t)
+    return best
+
+
+def parse_generic(page_url: str) -> list:
+    """通用列表页解析：取「行」里最长的那条链接当标题，行内找日期。
+
+    覆盖西电、西北大学、长安、西工大这类结构各异的教务处/公告站。
+    硬约束：行内必须能找到日期，否则当导航/侧栏丢掉。
+    """
+    h = fetch(page_url)
+    out, seen = [], set()
+    for block in _rows_from_html(h):
+        best = _pick_title(block)
+        if not best:
+            continue
+        href, title = best
+        url = urljoin(page_url, href)
+        if url.rstrip("/") == page_url.rstrip("/") or url in seen:
+            continue
+        if re.search(r"(?:list|index)\.htm$", url):
+            continue
+        pub = _norm_date(to_text(block))
+        if not pub:
+            continue
+        cat = "其他"
+        m = re.match(r"^\[(.{1,6})\]\s*(.+)$", title)
+        if m:
+            cat, title = m.group(1), m.group(2)
+        title = TAIL_DATE.sub("", title).strip()
+        if len(title) < 8:
+            continue
+        seen.add(url)
+        out.append({
+            "category_raw": cat,
+            "title": title,
+            "url": url,
+            "published_at": pub,
+        })
+    if len(out) >= 3:
+        return out
+    # 兜底：逐个 <a> 往后 520 字找日期（防行结构识别不到）
+    body = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", h)
+    for m in re.finditer(r"(?is)<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", body):
+        href, raw = m.group(1), m.group(2)
+        if href.startswith(("javascript", "#", "mailto")):
+            continue
+        url = urljoin(page_url, href)
+        if url.rstrip("/") == page_url.rstrip("/") or url in seen:
+            continue
+        if re.search(r"(?:list|index)\.htm$", url):
+            continue
+        title = TAIL_DATE.sub("", to_text(raw)).strip()
+        if len(title) < 8 or len(title) > 120:
+            continue
+        pub = _norm_date(to_text(body[m.end():m.end() + 520]))
+        if not pub:
+            continue
+        seen.add(url)
+        out.append({
+            "category_raw": "其他",
+            "title": title,
+            "url": url,
+            "published_at": pub,
+        })
+    return out
+
+
 def guess_cat_xsc(title: str) -> str:
     """学生处的列表没有栏目名，只能从标题里猜分类。"""
     if any(k in title for k in ("奖学金", "助学金", "助学贷款", "资助", "勤工助学", "困难补助", "补助")):
