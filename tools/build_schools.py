@@ -57,9 +57,16 @@ def main():
         # 主站（西交）还是老流水线：tools/crawl_jwc.py → 根目录 feed.json。
         # 这里只把它登记进索引，不重复生成一份分片。
         if code == "xjtu":
+            def _cnt(name):
+                try:
+                    d = json.loads((ROOT / name).read_text(encoding="utf-8"))
+                    return len(d.get("items") or [])
+                except Exception:
+                    return 0
             try:
                 root_feed = json.loads((ROOT / "feed.json").read_text(encoding="utf-8"))
-                cnt = len(root_feed.get("items") or [])
+                # 根 feed 只有学校通知，就业/考试/归档在另外两个文件里分开取
+                cnt = _cnt("feed.json") + _cnt("feed-jobs.json") + _cnt("feed-exam.json")
                 fdate = (root_feed.get("stats") or {}).get("today")
             except Exception:
                 cnt, fdate = 0, None
