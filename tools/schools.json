@@ -1,0 +1,91 @@
+{
+  "_doc": "多校源注册表。parser 是 crawl_jwc.py 里的函数名；sources 为空表示该校暂未接入（页面右栏会显示为未接入，不报错）。",
+  "schools": [
+    {
+      "code": "xjtu",
+      "name": "西安交通大学",
+      "short": "西交",
+      "city": "西安",
+      "note": "主站：由 tools/crawl_jwc.py 单独跑（含教务/学生处/电信学部/书院/6 家企业招聘）",
+      "sources": []
+    },
+    {
+      "code": "xidian",
+      "name": "西安电子科技大学",
+      "short": "西电",
+      "city": "西安",
+      "sources": [
+        {
+          "key": "jwc",
+          "name": "教务处",
+          "parser": "parse_generic",
+          "url": "https://jwc.xidian.edu.cn/tzgg.htm"
+        }
+      ]
+    },
+    {
+      "code": "nwu",
+      "name": "西北大学",
+      "short": "西大",
+      "city": "西安",
+      "sources": [
+        {
+          "key": "jwc",
+          "name": "教务处",
+          "parser": "parse_generic",
+          "url": "https://jwc.nwu.edu.cn/tzgg1.htm"
+        }
+      ]
+    },
+    {
+      "code": "chd",
+      "name": "长安大学",
+      "short": "长大",
+      "city": "西安",
+      "sources": [
+        {
+          "key": "jwc",
+          "name": "教务处",
+          "parser": "parse_generic",
+          "url": "https://jwc.chd.edu.cn/6997/list.htm"
+        },
+        {
+          "key": "jwc2",
+          "name": "学科竞赛",
+          "parser": "parse_generic",
+          "url": "https://jwc.chd.edu.cn/7064/list.htm"
+        }
+      ]
+    },
+    {
+      "code": "nwpu",
+      "name": "西北工业大学",
+      "short": "西工大",
+      "city": "西安",
+      "sources": [
+        {
+          "key": "gg",
+          "name": "校园公告",
+          "parser": "parse_generic",
+          "url": "http://xygg.nwpu.edu.cn/xygg/xngg.htm"
+        }
+      ]
+    },
+    {
+      "code": "snnu",
+      "name": "陕西师范大学",
+      "short": "陕师大",
+      "city": "西安",
+      "note": "通知公告走 xlist.jsp?wbtreeid=NNNN，正确栏目 id 未找到",
+      "sources": []
+    },
+    {
+      "code": "nwafu",
+      "name": "西北农林科技大学",
+      "short": "西农",
+      "city": "杨凌",
+      "note": "jwc.nwafu.edu.cn 与 jwc.nwsuaf.edu.cn 均返回 503（WAF）",
+      "sources": []
+    }
+  ]
+}
