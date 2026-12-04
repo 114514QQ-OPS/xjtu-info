@@ -453,6 +453,37 @@ CAT_MAP = {
 }
 
 
+DOC_EXT_RE = re.compile(r"\.(pdf|docx?|xlsx?|pptx?|zip|rar|7z)$", re.I)
+
+
+def find_attachments(h: str, base_url: str) -> list:
+    """捞详情页里的附件下载链接。
+
+    VSB 模板（教务处/学生处/书院）的附件长这样：
+      <a href="/system/_content/download.jsp?urltype=news.DownloadAttachUrl&owner=...&wbfileid=...">附件1：xxx.pdf</a>
+    有的站直接给 /_upload/article/files/xx/yy/zz.docx。
+    这里只认「download.jsp」和「文件名以文档后缀结尾」两种，避免把图片、导航也当成附件。
+    """
+    out, seen = [], set()
+    for m in re.finditer(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', h):
+        href = html_lib.unescape(m.group(1)).strip()
+        name = re.sub(r"<[^>]+>", " ", m.group(2))
+        name = re.sub(r"\s+", " ", html_lib.unescape(name)).strip()
+        name = re.sub(r"^附件\s*[0-9一二三四五六七八九十]*\s*[：:.、]\s*", "", name).strip()
+        if not name or len(name) > 60:
+            continue
+        if ("download.jsp" not in href.lower()) and not DOC_EXT_RE.search(href):
+            continue
+        url = urljoin(base_url, href)
+        if url in seen:
+            continue
+        seen.add(url)
+        out.append({"name": name, "url": url})
+        if len(out) >= 8:
+            break
+    return out
+
+
 def crawl_detail(item: dict, today: date, source_name: str = "教务处") -> dict:
     """打开一条通知的详情页，补上正文、截止日期、受众。"""
     h = fetch(item["url"])
@@ -508,6 +539,9 @@ def crawl_detail(item: dict, today: date, source_name: str = "教务处") -> dic
     dl = find_deadline(text, today, pub)
     item["deadline"] = dl.isoformat() if dl else None
     item["body_text"] = text[:2000]
+    atts = find_attachments(h, item["url"])
+    if atts:
+        item["atts"] = atts
     item["audience"] = find_audience(item["title"] + text[:1200])
     item["category"] = CAT_MAP.get(item["category_raw"], "其他")
     item["source"] = source_name
