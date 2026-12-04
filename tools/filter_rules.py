@@ -415,7 +415,8 @@ def initials(text: str) -> str:
         return ""
 
 
-def process(raw: list, grade: str = "大一", today: date | None = None, input_path=None) -> dict:
+def process(raw: list, grade: str = "大一", today: date | None = None, input_path=None,
+            static: bool = True, strict: bool = True) -> dict:
     today = today or date.today()
     dropped, survivors = [], []
 
@@ -438,7 +439,7 @@ def process(raw: list, grade: str = "大一", today: date | None = None, input_p
         # 大类：数据里没写就按 category 查表，查不到就是「学校通知」
         it.setdefault("group", GROUP_BY_CATEGORY.get(it["category"], GROUP_DEFAULT))
 
-        ok, why = hard_filter(it)
+        ok, why = hard_filter(it) if strict else (True, "宽松模式，跳过关键词规则")
         if not ok:
             dropped.append({**it, "reason": why})
             continue
@@ -519,9 +520,10 @@ def process(raw: list, grade: str = "大一", today: date | None = None, input_p
 
     # 「考试 / 竞赛 / 升学」三个大类不来自爬虫，是人工维护的目录：
     # 报名入口、官网、往年时间规律。它们不参与打分和筛选，直接进列表。
-    result.extend(load_static(input_path, "exams.json", "考试", "exam", "考试入口"))
-    result.extend(load_static(input_path, "competitions.json", "竞赛", "comp", "竞赛目录"))
-    result.extend(load_static(input_path, "shengyue.json", "升学", "admit", "升学目录"))
+    if static:
+        result.extend(load_static(input_path, "exams.json", "考试", "exam", "考试入口"))
+        result.extend(load_static(input_path, "competitions.json", "竞赛", "comp", "竞赛目录"))
+        result.extend(load_static(input_path, "shengyue.json", "升学", "admit", "升学目录"))
 
     stats = {
         "today": today.isoformat(),
@@ -807,6 +809,8 @@ def main() -> int:
     ap.add_argument("--grade", default="大一", help="你的年级，默认 大一")
     ap.add_argument("--today", help="指定今天，如 2026-11-13（便于复现）")
     ap.add_argument("--demo", action="store_true", help="跑内置样例")
+    ap.add_argument("--no-static", action="store_true",
+                    help="不带人工维护的考试/竞赛/升学目录（多校分片时用）")
     args = ap.parse_args()
 
     if args.demo:
@@ -818,7 +822,8 @@ def main() -> int:
         return 1
 
     today = parse_date(args.today) or date.today()
-    out = process(raw, grade=args.grade, today=today, input_path=args.input)
+    out = process(raw, grade=args.grade, today=today, input_path=args.input,
+                  static=not args.no_static)
 
     # 拼音首字母（页面搜索用）：装了 pypinyin 才有，没装也不影响别的
     for it in out["items"]:
