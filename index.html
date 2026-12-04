@@ -350,7 +350,11 @@ footer a:hover{color:var(--accent)}
   .feed,.empty,.main-foot{padding-left:16px;padding-right:16px}
 }
 @media (max-width:560px){
-  .topbar{padding:10px 12px;gap:6px}
+  body{overflow-x:hidden}
+  .topbar{padding:10px 12px;gap:6px;flex-wrap:wrap}
+  .topbar .q{min-width:0;flex:1 1 150px}
+  .topbar .tools{gap:6px}
+  .topbar .tools .sortbtn{padding:6px 9px}
   .topbar .sortbtn{display:none}
   .topbar .statbtn{padding:5px 7px;font-size:0}
   .topbar .statbtn b{font-size:12.5px;margin:0}
@@ -360,6 +364,20 @@ footer a:hover{color:var(--accent)}
   .days span{font-size:8.5px;letter-spacing:0}
   .more-grid{grid-template-columns:1fr}
 }
+</style>
+<style>
+/* 窄屏防溢出：grid/flex 子项一律允许收缩，长串强制断行 */
+html,body{max-width:100%;overflow-x:hidden}
+.app{min-width:0}
+.app>.main{min-width:0}
+.topbar{min-width:0;max-width:100%;flex-wrap:wrap;overflow:hidden}
+.topbar .q{min-width:0;flex:1 1 140px}
+.topbar .q input{width:100%;min-width:0}
+.topbar .tools{min-width:0;flex-wrap:wrap}
+.feed,.item,.item .body,.desc,.title{min-width:0}
+.item{grid-template-columns:56px minmax(0,1fr)}
+.title,.desc,.atts,.atts a,.bodyslot{overflow-wrap:anywhere;word-break:break-word}
+#cal,.cm,.cal-grid{max-width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -574,17 +592,27 @@ footer a:hover{color:var(--accent)}
     li.dataset.kind=it.kind||'';
     li.dataset.sub=it.subcat||'';
     li.dataset.title=it.title+' '+(it.jobcat||'')+' '+(it.job_type||'')+' '+(it.source||'');
+    li.dataset.pub=it.published_at||'';
+    li.dataset.dl=it.deadline||'';
+    li.dataset.exp=(it.need_exp===0?'0':(it.need_exp?String(it.need_exp):''));
+    li.dataset.hasbody=it.hasbody?'1':'0';
     li.innerHTML=
       '<div class="days '+cls(d)+'"><b>'+num+'</b><span>'+lab+'</span></div>'
       +'<div class="body">'
-      +  '<div class="tags">'+tags+'</div>'
+      +  '<div class="tags">'+tags+(it.need_exp>0 ? '<span class="tag exp">需 '+it.need_exp+' 年</span>' : '')+'</div>'
       +  '<h2><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.title)+'</a></h2>'
       +  (it.summary ? '<p class="desc">'+esc(it.summary)+'</p>' : '')
       +  (it.salary ? '<div class="kv"><span class="k">薪资</span><span class="v sal">'+esc(it.salary)+'</span></div>' : '')
       +  (it.require ? '<div class="kv"><span class="k">要求</span><span class="v">'+esc(it.require)+'</span></div>' : '')
+      +  (it.atts && it.atts.length ? '<div class="atts"><span class="k">附件</span>'
+          + it.atts.map(function(a){
+              return '<a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.name||'附件')+'</a>';
+            }).join('') + '</div>' : '')
+      +  '<div class="bodyslot" hidden></div>'
       +  extra
       +  '<div class="foot">'+(dl?'<span class="dl">'+dl+'</span>':'')
       +  '<span class="src'+(dl?'':' nodot')+'">'+esc(it.source||'')+'</span>'
+      +  (it.hasbody?'<button class="expand" data-id="'+esc(it.id)+'">展开正文</button>':'')
       +  '<button class="star" data-id="'+esc(it.id)+'" aria-pressed="'+(isFav(it.id)?'true':'false')+'">'
       +    (isFav(it.id)?'★ 已收藏':'☆ 收藏')+'</button>'
       +  tail+'</div>'
@@ -610,6 +638,8 @@ footer a:hover{color:var(--accent)}
           && (dir==='all'||el.dataset.dir===dir)
           && (sub==='all'||el.dataset.sub===sub)
           && (!onlyNew || el.dataset.new==='1')
+          && (!window.FRESHER || el.dataset.kind!=='社招' || el.dataset.exp==='0')
+          && (!window.CALDAY || el.dataset.dl===window.CALDAY)
           && (!kw || el.textContent.toLowerCase().indexOf(kw)>-1 || (el.dataset.py||'').indexOf(kw)>-1);
       el.style.display=ok?'':'none';
       if(ok) shown++;
@@ -625,6 +655,7 @@ footer a:hover{color:var(--accent)}
     arr.forEach(function(it){ feed.appendChild(renderItem(it)); });
     items=Array.prototype.slice.call(feed.querySelectorAll('.item'));
     sortItems(); renderKinds(); renderDirs(); renderSubs(); refresh();
+    if(window.arrangeAll) arrangeAll();
     if(grp==='fav'){
       var tools='<span class="favtools">收藏存在这台设备的浏览器里，换设备或清缓存就没了：'
         +'<a href="#" id="fav-exp">导出一份</a> · '
@@ -786,7 +817,8 @@ footer a:hover{color:var(--accent)}
     e.preventDefault();
     var id=b.dataset.id||'';
     var url=location.origin+location.pathname+'#id='+id;
-    var done=function(){ var t=b.textContent; b.textContent='已复制'; setTimeout(function(){ b.textContent=t; },1400); };
+    var done=function(){ var t=b.textContent; b.textContent='已复制'; setTimeout(function(){
+ b.textContent=t; },1400); };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(done,function(){ window.prompt('复制这条链接',url); });
     }else{
@@ -946,6 +978,15 @@ footer a:hover{color:var(--accent)}
     asc=!asc; sortItems();
   });
 
+  // 给后加的 v3.2 脚本留一个口子（那个脚本是独立 IIFE，拿不到这里的局部变量）
+  window.__UI = {
+    feed: feed,
+    grp: function(){ return grp; },
+    refresh: function(){ refresh(); },
+    paint: function(){ paint(); },
+    items: function(){ return items; }
+  };
+
   // 数据加载：主源是本站 feed.json；打不开时依次试备用镜像（跨域也放行，靠 CORS）
   var MIRRORS = window.__MIRRORS__ || [
     'https://114514qq-ops.github.io/xjtu-info/feed.json',
@@ -1086,6 +1127,188 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function(){ /* 不支持就算了，不影响看 */ });
   });
 }
+</script>
+<script>
+/* ===== v3.2：分组时间轴 / 附件 / 展开正文 / 应届可投 / 日历 ===== */
+(function(){
+  var FD=(window.__UI&&window.__UI.feed)||document.getElementById('feed');
+  function ITEMS(){ return (window.__UI&&window.__UI.items)?window.__UI.items():[]; }
+  function __R(){ if(window.__UI && window.__UI.refresh) window.__UI.refresh(); }
+  function h(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  var css=document.createElement('style');
+  css.textContent=[
+    '.atts{margin:7px 0 0;font-size:12px;line-height:1.9;color:var(--ink-3)}',
+    '.atts .k{font-size:11px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:2px;padding:0 4px;margin-right:6px}',
+    '.atts a{color:var(--ink-2);border-bottom:1px solid var(--line-2);margin-right:10px;text-decoration:none;word-break:break-all}',
+    '.atts a:hover{color:var(--accent);border-bottom-color:var(--accent)}',
+    '.tag.exp{background:#F1EDE4;color:var(--ink-2);border-color:var(--line-2)}',
+    '.bodyslot{margin:9px 0 0;padding:9px 11px;background:var(--paper-2);border-left:2px solid var(--line-2)}',
+    '.bodyslot .bodytext{font-size:12.5px;line-height:1.85;color:var(--ink-2);white-space:pre-wrap}',
+    '.expand{background:none;border:0;border-bottom:1px solid var(--line-2);color:var(--ink-3);font:inherit;font-size:11.5px;cursor:pointer;padding:0}',
+    '.expand:hover{color:var(--accent);border-bottom-color:var(--accent)}',
+    '.gsep{margin:22px 0 10px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;letter-spacing:.08em;color:var(--ink-3)}',
+    '.gsep:first-child{margin-top:0;padding-top:0;border-top:0}',
+    '.tbtn{background:none;border:1px solid var(--line-2);border-radius:2px;color:var(--ink-2);font:inherit;font-size:11.5px;padding:3px 9px;cursor:pointer;margin-right:6px}',
+    '.tbtn.on{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}',
+    '#cal{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);background:var(--paper-2)}',
+    '#cal .ch{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:var(--ink-2)}',
+    '#cal .ch b{font-weight:600;font-size:13px;color:var(--ink);font-family:var(--font-serif)}',
+    '#cal .ch .sp{flex:1}',
+    '#cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}',
+    '#cal .cw{font-size:10.5px;color:var(--ink-3);text-align:center;padding:2px 0}',
+    '#cal .cday{position:relative;aspect-ratio:1/1;border:0;background:none;font:inherit;font-size:12px;color:var(--ink-2);cursor:pointer;border-radius:2px}',
+    '#cal .cday:hover{background:#EFEADF}',
+    '#cal .cday.dim{color:#C4BCAE}',
+    '#cal .cday.on{background:var(--ink);color:var(--paper-2)}',
+    '#cal .cday i{position:absolute;right:3px;top:2px;font-style:normal;font-size:9.5px;color:var(--accent)}',
+    '#cal .cday.on i{color:#E8B4AC}',
+    '@media (max-width:560px){#cal{padding:10px}}'
+  ].join('');
+  document.head.appendChild(css);
+
+  // ---------- 1. 两条时间轴 ----------
+  function sep(text){
+    var d=document.createElement('li');
+    d.className='gsep';
+    d.textContent=text;
+    return d;
+  }
+  window.arrangeAll=function(){
+    if(!window.__UI || window.__UI.grp()!=='all') return;
+    Array.prototype.slice.call(FD.querySelectorAll('.gsep')).forEach(function(n){ n.remove(); });
+    var school=[], manual=[], jobs=[];
+    ITEMS().forEach(function(el){
+      var g=el.dataset.group;
+      if(g==='就业') jobs.push(el);
+      else if(g==='学校通知') school.push(el);
+      else manual.push(el);          // 考试 / 竞赛 / 升学 这些常设入口
+    });
+    var byDays=function(a,b){ return Number(a.dataset.days)-Number(b.dataset.days); };
+    school.sort(byDays); manual.sort(byDays);
+    jobs.sort(function(a,b){
+      var x=a.dataset.pub||'', y=b.dataset.pub||'';
+      return x===y ? byDays(a,b) : (x<y?1:-1);
+    });
+    FD.innerHTML='';
+    if(school.length){
+      FD.appendChild(sep('学校通知 · 按截止日期 ' + school.length + ' 条'));
+      school.forEach(function(el){ FD.appendChild(el); });
+    }
+    if(manual.length){
+      FD.appendChild(sep('考试 / 竞赛 / 升学入口 · 按截止日期 ' + manual.length + ' 条'));
+      manual.forEach(function(el){ FD.appendChild(el); });
+    }
+    if(jobs.length){
+      FD.appendChild(sep('招聘岗位 · 按发布时间 ' + jobs.length + ' 条'));
+      jobs.forEach(function(el){ FD.appendChild(el); });
+    }
+  };
+
+  // ---------- 2. 展开正文 ----------
+  var BODY=null, BODY_P=null;
+  function loadBodies(){
+    if(window.__BODY__){ BODY=window.__BODY__; return Promise.resolve(BODY); }
+    if(BODY_P) return BODY_P;
+    BODY_P=fetch('feed-body.json',{cache:'no-cache'})
+      .then(function(r){ return r.ok?r.json():{}; })
+      .then(function(d){ BODY=d||{}; return BODY; })
+      .catch(function(){ BODY={}; return BODY; });
+    return BODY_P;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.expand'):null;
+    if(!b) return;
+    e.preventDefault();
+    var li=b.closest('.item'), slot=li.querySelector('.bodyslot');
+    if(slot.dataset.open==='1'){
+      slot.hidden=true; slot.dataset.open='0'; b.textContent='展开正文'; return;
+    }
+    b.disabled=true; b.textContent='加载中…';
+    loadBodies().then(function(d){
+      var t=d[b.dataset.id];
+      slot.innerHTML = t ? '<div class="bodytext">'+h(t)+'</div>'
+                         : '<i>这条只抓到标题，细节点「原文」看。</i>';
+      slot.hidden=false; slot.dataset.open='1';
+      b.disabled=false; b.textContent='收起';
+    });
+  });
+
+  // ---------- 3. 应届可投 + 日历按钮 ----------
+  var top=document.querySelector('.topbar');
+  if(top){
+    var fb=document.createElement('button');
+    fb.className='tbtn'; fb.id='fresher'; fb.type='button'; fb.textContent='应届可投';
+    fb.onclick=function(){
+      window.FRESHER=!window.FRESHER;
+      fb.classList.toggle('on', !!window.FRESHER);
+      __R();
+    };
+    var cb=document.createElement('button');
+    cb.className='tbtn'; cb.id='calBtn'; cb.type='button'; cb.textContent='日历';
+    cb.onclick=function(){
+      var box=document.getElementById('cal');
+      if(box){ box.remove(); window.CALDAY=null; __R(); return; }
+      calY=new Date().getFullYear(); calM=new Date().getMonth();
+      box=document.createElement('div'); box.id='cal';
+      FD.parentNode.insertBefore(box, feed);
+      drawCal();
+    };
+    var sb=document.getElementById('sort');
+    if(sb){ top.insertBefore(fb, sb); top.insertBefore(cb, sb); }
+    else { top.appendChild(fb); top.appendChild(cb); }
+  }
+
+  // ---------- 4. 日历 ----------
+  var calY, calM;
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function countOn(ds){
+    var n=0;
+    ITEMS().forEach(function(el){ if(el.dataset.dl===ds) n++; });
+    return n;
+  }
+  function drawCal(){
+    var box=document.getElementById('cal');
+    if(!box) return;
+    var first=new Date(calY,calM,1);
+    var start=new Date(first); start.setDate(1-first.getDay());
+    var cells='', wk=['日','一','二','三','四','五','六'].map(function(w){
+      return '<div class="cw">'+w+'</div>';
+    }).join('');
+    for(var i=0;i<42;i++){
+      var d=new Date(start); d.setDate(start.getDate()+i);
+      var ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+      var n=countOn(ds);
+      cells+='<button class="cday'+(d.getMonth()!==calM?' dim':'')+(window.CALDAY===ds?' on':'')+'" data-d="'+ds+'">'
+        + d.getDate() + (n?'<i>'+n+'</i>':'') + '</button>';
+    }
+    box.innerHTML='<div class="ch">'
+      + '<button class="tbtn" data-m="-1">‹</button>'
+      + '<b>'+calY+' 年 '+(calM+1)+' 月</b>'
+      + '<button class="tbtn" data-m="1">›</button>'
+      + '<span class="sp"></span>'
+      + (window.CALDAY?'<button class="tbtn on" data-d="">取消 '+window.CALDAY.slice(5)+'</button>':'<span>点日期筛选截止日</span>')
+      + '</div><div class="cg">'+wk+cells+'</div>';
+    box.querySelectorAll('[data-m]').forEach(function(b){
+      b.onclick=function(){
+        calM += Number(b.dataset.m);
+        if(calM<0){ calM=11; calY--; } if(calM>11){ calM=0; calY++; }
+        drawCal();
+      };
+    });
+    box.querySelectorAll('.cday').forEach(function(b){
+      b.onclick=function(){
+        window.CALDAY = (window.CALDAY===b.dataset.d) ? null : b.dataset.d;
+        __R(); drawCal();
+      };
+    });
+    var clr=box.querySelector('[data-d=""]');
+    if(clr) clr.onclick=function(){ window.CALDAY=null; __R(); drawCal(); };
+  }
+})();
 </script>
 </body>
 </html>
