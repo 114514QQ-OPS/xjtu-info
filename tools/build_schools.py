@@ -91,7 +91,7 @@ def main():
             it["title"] = strip_suffix((it.get("title") or "").strip(), names)
 
         out = fr.process(raw, grade=args.grade, today=today,
-                         input_path=str(raw_path), static=False, strict=False)
+                         input_path=str(raw_path), static=True, strict=False)
 
         dst = DATA / code / "x.json"
         sizes = fr.write_split(out, str(dst))
