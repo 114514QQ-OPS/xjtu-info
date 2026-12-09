@@ -5,9 +5,9 @@
    "name": "西安交通大学",
    "short": "西交",
    "city": "西安",
-   "count": 225,
+   "count": 202,
    "ok": true,
-   "fetched": "2026-12-04",
+   "fetched": "2026-12-09",
    "root": true
   },
   {
@@ -15,7 +15,7 @@
    "name": "西安电子科技大学",
    "short": "西电",
    "city": "西安",
-   "count": 36,
+   "count": 19,
    "ok": true,
    "fetched": "2026-12-09",
    "note": null,
@@ -35,7 +35,7 @@
    "name": "西北大学",
    "short": "西大",
    "city": "西安",
-   "count": 38,
+   "count": 20,
    "ok": true,
    "fetched": "2026-12-09",
    "note": null,
@@ -43,7 +43,7 @@
     {
      "name": "教务处",
      "listed": 20,
-     "taken": 16,
+     "taken": 20,
      "ok": true,
      "error": null,
      "stale": null
@@ -55,7 +55,7 @@
    "name": "长安大学",
    "short": "长大",
    "city": "西安",
-   "count": 32,
+   "count": 12,
    "ok": true,
    "fetched": "2026-12-09",
    "note": null,
@@ -83,7 +83,7 @@
    "name": "西北工业大学",
    "short": "西工大",
    "city": "西安",
-   "count": 32,
+   "count": 12,
    "ok": true,
    "fetched": "2026-12-09",
    "note": null,
@@ -91,7 +91,7 @@
     {
      "name": "校园公告",
      "listed": 20,
-     "taken": 16,
+     "taken": 20,
      "ok": true,
      "error": null,
      "stale": null
