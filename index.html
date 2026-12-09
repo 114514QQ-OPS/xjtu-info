@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>大学生信息网 · 西安交大本科生通知聚合</title>
+<title>大学生信息网 · 陕西高校通知聚合</title>
 <!-- 加到手机主屏后像个 App：图标、开屏色、全屏无地址栏 -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F6F2EA">
@@ -13,6 +13,18 @@
 <meta name="apple-mobile-web-app-title" content="大学生信息网">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<!-- 分享到微信/QQ 时给一张卡片，别只剩一条裸链接 -->
+<meta name="description" content="西安交大及陕西高校的教务、就业、考试通知聚合。只放标题与链接，按截止日期排序，每天 08:00 自动更新。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大学生信息网">
+<meta property="og:title" content="大学生信息网 · 陕西高校通知聚合">
+<meta property="og:description" content="西安交大、西电、西大、长安、西工大的教务处通知，加上六家企业的校招岗位。按截止日期排序，点进去才是原文。">
+<meta property="og:image" content="https://114514qq-ops.github.io/xjtu-info/icon-512.png">
+<meta property="og:url" content="https://114514qq-ops.github.io/xjtu-info/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="大学生信息网 · 陕西高校通知聚合">
+<meta name="twitter:description" content="教务处通知 + 校招岗位，按截止日期排序，每天 08:00 自动更新。">
+<meta name="twitter:image" content="https://114514qq-ops.github.io/xjtu-info/icon-512.png">
 <style>
 :root{
   --paper:#F6F2EA;
@@ -389,7 +401,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <aside class="side" id="side" aria-label="筛选">
     <div class="side-top">
       <div class="brand"><i class="mark"></i><h1>大学生信息网</h1></div>
-      <div class="sub">西安交通大学 · 本科生通知聚合</div>
+      <div class="sub" id="brandSub">西安交通大学 · 本科生通知聚合</div>
     </div>
 
     <div class="sstats">
@@ -1399,6 +1411,12 @@ if ('serviceWorker' in navigator) {
       var me=null;
       arr.forEach(function(s){ if(s.code===curNow) me=s; });
       window.SCHOOL_NOTE=(me&&me.note)||'';
+      // 副标题跟着学校走：换到西电就别再写「西安交通大学」
+      var subEl=document.getElementById('brandSub');
+      if(subEl && me && me.name){
+        subEl.textContent = me.name + ' · 本科生通知聚合';
+        try{ document.title = '大学生信息网 · ' + (me.short||me.name) + '通知聚合'; }catch(err4){}
+      }
       var em=document.getElementById('empty');
       if(em && em.style.display!=='none' && me && !(me.count|0) && me.note){
         em.innerHTML='<b>这所学校现在没有到期内容</b>'+e(me.note)
