@@ -27,26 +27,52 @@ jobs:
       - name: 装依赖
         run: pip install pypinyin
 
-      - name: 抓取
+      # ---- 西交：原流水线，抓不到就整轮失败（这是主站） ----
+      - name: 抓取西交
         run: python tools/crawl_jwc.py --source all --out tools/raw.json
 
-      - name: 检查抓到的条数
+      - name: 检查西交条数
         run: |
           python - <<'PY'
           import json, sys
           rows = json.load(open("tools/raw.json", encoding="utf-8"))
-          print("抓到", len(rows), "条")
+          print("西交抓到", len(rows), "条")
           sys.exit(0 if len(rows) >= 3 else 1)
           PY
 
-      - name: 过滤（同时拆包与生成日历）
+      - name: 过滤西交（拆包与生成日历）
         run: python tools/filter_rules.py --input tools/raw.json --output feed.json
+
+      # ---- 分校：任何一所挂了都不该拖垮整轮，失败就沿用昨天的数据 ----
+      - name: 抓取分校
+        continue-on-error: true
+        run: python tools/crawl_multi.py
+
+      - name: 构建分校 feed
+        continue-on-error: true
+        run: python tools/build_schools.py
+
+      - name: 分校状态
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          p = "data/index.json"
+          if not os.path.exists(p):
+              print("没有 data/index.json，分校这轮没产出")
+              raise SystemExit(0)
+          d = json.load(open(p, encoding="utf-8"))
+          for s in d.get("schools", []):
+              print(f'{s["short"]:4} {s["code"]:8} {"已接入" if s.get("ok") else "未接入"} '
+                    f'{s.get("count", 0):>4} 条  抓于 {s.get("fetched")}  {s.get("note") or ""}')
+          PY
 
       - name: 提交
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add feed.json feed-jobs.json feed-exam.json feed-archive.json deadlines.ics
+          git add feed.json feed-jobs.json feed-exam.json feed-archive.json feed-body.json \
+                  deadlines.ics data
           if git diff --cached --quiet; then
             echo "数据没变化，跳过提交"
           else
