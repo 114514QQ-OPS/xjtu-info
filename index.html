@@ -677,17 +677,9 @@ html,body{max-width:100%;overflow-x:hidden}
         +tools;
     }else if(grp==='就业' && !shownCount){
       empty.style.display='block';
-      if(SCH!=='xjtu'){
-        // 分校没有招聘源：说清「没接」，不要让它看起来像「今天没岗位」
-        empty.innerHTML='<b>这所学校的招聘源还没接</b>'
-          +'本站的岗位来自华为、小米、比亚迪、中兴、大疆、宁德时代六家企业的公开校招接口，'
-          +'与就读学校无关，目前只挂在「西交」页下。西电、西大等分校的教务处通知是各自抓的，'
-          +'招聘这一栏暂时空着——空是「没接」，不是「没岗位」。';
-      }else{
-        empty.innerHTML='<b>就业这一栏还没内容</b>华为 2027 届秋招已经收尾，现在开放岗位 0 个。'
-          +'明年 3 月春招开了，岗位会自动出现在这里。子类那一排是公司——以后接第二家、第三家，'
-          +'标签会自己长出来，不用改页面。';
-      }
+      empty.innerHTML='<b>就业这一栏还没内容</b>华为 2027 届秋招已经收尾，现在开放岗位 0 个。'
+        +'明年 3 月春招开了，岗位会自动出现在这里。岗位来自六家企业的公开校招接口，'
+        +'与就读学校无关，全站共用一份——所以在哪所学校的页面下看到的内容都一样。';
     }else{
       // 切到别的学校时，整站空 ≠ 搜不到：把 index.json 里那所学校的原因写出来
       var nz=(typeof SCHOOL_NOTE==='string' && SCHOOL_NOTE) ? SCHOOL_NOTE : '';
@@ -1057,13 +1049,18 @@ html,body{max-width:100%;overflow-x:hidden}
 
   // 首屏只下 feed.json（学校通知，几 KB）；就业/考试单独拉，拉完并进同一份 list0 再重画
   function loadRest(){
-    var base = (location.protocol === 'file:') ? 'https://114514qq-ops.github.io/xjtu-info/' : BASE;
-    ['feed-jobs.json','feed-exam.json'].forEach(function(f){
-      // 只有总站有 jsDelivr 镜像；分校直接读本站目录
-      var urls = (SCH === 'xjtu')
-        ? [base + f, 'https://cdn.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/' + f]
-        : [base + f];
-      tryEach(urls).then(function(d){
+    var remote = 'https://114514qq-ops.github.io/xjtu-info/';
+    var base = (location.protocol === 'file:') ? remote : BASE;
+    // 岗位来自六家企业的公开接口，与就读学校无关 —— 全站共用根目录那一份，不按学校分。
+    var jobsSrc = (location.protocol === 'file:') ? [remote + 'feed-jobs.json'] : ['./feed-jobs.json'];
+    if(location.protocol !== 'file:'){
+      jobsSrc.push('https://cdn.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/feed-jobs.json');
+    }
+    var examSrc = (SCH === 'xjtu')
+      ? [base + 'feed-exam.json', 'https://cdn.jsdelivr.net/gh/114514QQ-OPS/xjtu-info@main/feed-exam.json']
+      : [base + 'feed-exam.json'];
+    [[jobsSrc], [examSrc]].forEach(function(pair){
+      tryEach(pair[0]).then(function(d){
         var seen = {}, added = 0;
         list0.forEach(function(x){ seen[x.id] = 1; });
         (d.items || []).forEach(function(x){
