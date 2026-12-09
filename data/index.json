@@ -15,9 +15,9 @@
    "name": "西安电子科技大学",
    "short": "西电",
    "city": "西安",
-   "count": 4,
+   "count": 36,
    "ok": true,
-   "fetched": "2026-12-04",
+   "fetched": "2026-12-09",
    "note": null,
    "sources": [
     {
@@ -35,9 +35,9 @@
    "name": "西北大学",
    "short": "西大",
    "city": "西安",
-   "count": 8,
+   "count": 40,
    "ok": true,
-   "fetched": "2026-12-04",
+   "fetched": "2026-12-09",
    "note": null,
    "sources": [
     {
@@ -55,10 +55,10 @@
    "name": "长安大学",
    "short": "长大",
    "city": "西安",
-   "count": 0,
+   "count": 32,
    "ok": true,
-   "fetched": "2026-12-04",
-   "note": "已接入，但公开栏目最后更新是 2026-05-09，近 60 天内没有新通知",
+   "fetched": "2026-12-09",
+   "note": null,
    "sources": [
     {
      "name": "教务处",
@@ -83,10 +83,10 @@
    "name": "西北工业大学",
    "short": "西工大",
    "city": "西安",
-   "count": 0,
+   "count": 32,
    "ok": true,
-   "fetched": "2026-12-04",
-   "note": "已接入，但公开栏目最后更新是 2026-08-27，近 60 天内没有新通知",
+   "fetched": "2026-12-09",
+   "note": null,
    "sources": [
     {
      "name": "校园公告",
@@ -117,5 +117,5 @@
    "note": "jwc.nwafu.edu.cn 与 jwc.nwsuaf.edu.cn 均返回 503（WAF）"
   }
  ],
- "updated": "2026-12-04"
+ "updated": "2026-12-09"
 }
