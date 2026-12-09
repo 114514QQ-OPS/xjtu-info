@@ -501,7 +501,12 @@ html,body{max-width:100%;overflow-x:hidden}
       dirs=document.getElementById('dirs'), dirline=document.getElementById('dirline'),
       subs=document.getElementById('subs'), subline=document.getElementById('subline'),
       kinds=document.getElementById('kinds'), kindline=document.getElementById('kindline');
-  var grp='all', cat='all', kind='all', dir='all', sub='all', asc=true, onlyNew=false, items=[], list0=[], shownCount=0, STATS={};
+  var grp = (function(){
+    // ?cat=就业 直接落到某个大类（分享链接 / 排查用），没有就回「全部」
+    try{ return (new URLSearchParams(location.search).get('cat') || '').trim() || 'all'; }
+    catch(e){ return 'all'; }
+  })();
+  var cat='all', kind='all', dir='all', sub='all', asc=true, onlyNew=false, items=[], list0=[], shownCount=0, STATS={};
 
   function esc(v){
     return String(v==null?'':v).replace(/[&<>"]/g,function(c){
@@ -672,9 +677,17 @@ html,body{max-width:100%;overflow-x:hidden}
         +tools;
     }else if(grp==='就业' && !shownCount){
       empty.style.display='block';
-      empty.innerHTML='<b>就业这一栏还没内容</b>华为 2027 届秋招已经收尾，现在开放岗位 0 个。'
-        +'明年 3 月春招开了，岗位会自动出现在这里。子类那一排是公司——以后接第二家、第三家，'
-        +'标签会自己长出来，不用改页面。';
+      if(SCH!=='xjtu'){
+        // 分校没有招聘源：说清「没接」，不要让它看起来像「今天没岗位」
+        empty.innerHTML='<b>这所学校的招聘源还没接</b>'
+          +'本站的岗位来自华为、小米、比亚迪、中兴、大疆、宁德时代六家企业的公开校招接口，'
+          +'与就读学校无关，目前只挂在「西交」页下。西电、西大等分校的教务处通知是各自抓的，'
+          +'招聘这一栏暂时空着——空是「没接」，不是「没岗位」。';
+      }else{
+        empty.innerHTML='<b>就业这一栏还没内容</b>华为 2027 届秋招已经收尾，现在开放岗位 0 个。'
+          +'明年 3 月春招开了，岗位会自动出现在这里。子类那一排是公司——以后接第二家、第三家，'
+          +'标签会自己长出来，不用改页面。';
+      }
     }else{
       // 切到别的学校时，整站空 ≠ 搜不到：把 index.json 里那所学校的原因写出来
       var nz=(typeof SCHOOL_NOTE==='string' && SCHOOL_NOTE) ? SCHOOL_NOTE : '';
