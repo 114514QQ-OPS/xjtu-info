@@ -110,6 +110,37 @@ JOB_CATS = {"招聘"} | set(JOB_FIRMS)
 BOOK_HOUSE_CATS = {"彭康书院", "宗濂书院", "启德书院", "崇实书院", "南洋书院"}
 SKIP_KEYWORD_CATS = JOB_CATS | BOOK_HOUSE_CATS
 
+# 分校（西电/西大/长大/西工大）的通知没有源内分类，全靠标题猜。
+# 顺序即优先级：先认「就业」「竞赛」「奖助」这些特征强的，
+# 教务放后面——它里面的「考试」「成绩」太宽，放前面会把别的都吃掉。
+CAT_HINTS: list[tuple[str, tuple[str, ...]]] = [
+    ("就业", ("招聘", "宣讲", "双选", "供需见面", "实习", "求职", "简历", "岗位", "用人单位", "就业")),
+    ("竞赛", ("竞赛", "大赛", "挑战杯", "建模", "电子设计", "创新创业", "选拔赛", "预赛", "决赛", "擂台")),
+    ("奖助", ("奖学金", "助学金", "助学贷款", "评奖", "评优", "资助", "困难生", "勤工", "补助", "国奖", "励志")),
+    ("讲座", ("讲座", "报告会", "讲坛", "沙龙", "论坛", "宣讲会", "学术报告")),
+    ("生活", ("体检", "疫苗", "医保", "宿舍", "食堂", "水电", "停水", "停电", "维修", "校园卡",
+              "心理咨询", "消防", "安全", "门诊", "校医院", "快递", "网络缴费")),
+    ("科研", ("科研", "立项", "结题", "课题", "大创", "实验室", "专利申请", "论文", "学术")),
+    ("教务", ("选课", "课表", "调课", "停课", "补考", "重修", "缓考", "期中", "期末", "学籍", "转专业",
+              "辅修", "双学位", "培养方案", "教学", "成绩", "毕业", "学位", "毕设", "注册", "返校",
+              "四六级", "四级", "六级", "CET", "普通话", "等级考试", "体质测试", "体测",
+              "达标测试", "实验", "监考", "考试")),
+]
+
+# 分校教务处栏目里混着招标采购公告（西北大学尤其多），对本科生是纯噪音。
+SCHOOL_NOISE: tuple[str, ...] = ("采购", "招标", "中标", "成交公告", "比选", "询价",
+                                 "单一来源", "磋商", "废标", "流标", "供应商")
+
+
+def classify_title(title: str) -> str:
+    """标题猜分类，只给没有源内分类的分校通知用（西交的通知自带 category）。"""
+    t = (title or "").strip()
+    for cat, words in CAT_HINTS:
+        if any(w in t for w in words):
+            return cat
+    return "其他"
+
+
 PUBLISH_WINDOW_DAYS = 60      # 发布超过这么多天的，不进主列表
 DEDUP_THRESHOLD = 0.82        # 标题相似度超过这个值视为同一条
 
@@ -416,7 +447,8 @@ def initials(text: str) -> str:
 
 
 def process(raw: list, grade: str = "大一", today: date | None = None, input_path=None,
-            static: bool = True, strict: bool = True) -> dict:
+            static: bool = True, strict: bool = True, classify_other: bool = False,
+            drop_noise: bool = False) -> dict:
     today = today or date.today()
     dropped, survivors = [], []
 
@@ -430,11 +462,20 @@ def process(raw: list, grade: str = "大一", today: date | None = None, input_p
             dropped.append({**it, "reason": "缺 title 或 url"})
             continue
 
+        # 分校才有的噪音：教务处栏目里夹着的招标/采购公告
+        if drop_noise and any(w in title for w in SCHOOL_NOISE):
+            dropped.append({**it, "reason": "招标采购类，与本科生无关"})
+            continue
+
         # id 用「原始 url + 标题」：Moka 那类站点的岗位 id 在 #fragment 里，
         # 用 norm_url() 会把它们压成同一个 id，收藏和去重都会串台。
         it["id"] = it.get("id") or make_id((url or "") + "|" + (it.get("title") or "") or title)
         it.setdefault("audience", [])
         it.setdefault("category", "其他")
+        # 分校通知没有源内分类：只有落在「其他」时才按标题补一次，
+        # 西交那种已经写好 category 的一律不动。
+        if classify_other and it["category"] == "其他":
+            it["category"] = classify_title(title)
         it.setdefault("source_type", "其他")
         # 大类：数据里没写就按 category 查表，查不到就是「学校通知」
         it.setdefault("group", GROUP_BY_CATEGORY.get(it["category"], GROUP_DEFAULT))
