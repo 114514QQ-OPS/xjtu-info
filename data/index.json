@@ -5,9 +5,9 @@
    "name": "西安交通大学",
    "short": "西交",
    "city": "西安",
-   "count": 202,
+   "count": 204,
    "ok": true,
-   "fetched": "2026-12-09",
+   "fetched": "2026-12-10",
    "root": true
   },
   {
@@ -17,7 +17,7 @@
    "city": "西安",
    "count": 19,
    "ok": true,
-   "fetched": "2026-12-09",
+   "fetched": "2026-12-10",
    "note": null,
    "sources": [
     {
@@ -37,7 +37,7 @@
    "city": "西安",
    "count": 20,
    "ok": true,
-   "fetched": "2026-12-09",
+   "fetched": "2026-12-10",
    "note": null,
    "sources": [
     {
@@ -57,7 +57,7 @@
    "city": "西安",
    "count": 12,
    "ok": true,
-   "fetched": "2026-12-09",
+   "fetched": "2026-12-10",
    "note": null,
    "sources": [
     {
@@ -85,7 +85,7 @@
    "city": "西安",
    "count": 12,
    "ok": true,
-   "fetched": "2026-12-09",
+   "fetched": "2026-12-10",
    "note": null,
    "sources": [
     {
@@ -117,5 +117,5 @@
    "note": "jwc.nwafu.edu.cn 与 jwc.nwsuaf.edu.cn 均返回 503（WAF）"
   }
  ],
- "updated": "2026-12-09"
+ "updated": "2026-12-10"
 }

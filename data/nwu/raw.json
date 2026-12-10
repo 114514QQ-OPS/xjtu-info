@@ -5,7 +5,7 @@
   "short": "西大",
   "city": "西安"
  },
- "fetched_at": "2026-12-09",
+ "fetched_at": "2026-12-10",
  "sources": [
   {
    "key": "jwc",
@@ -211,7 +211,7 @@
    "published_at": "2026-11-26",
    "summary": null,
    "deadline": null,
-   "body_text": "系统提示 系统提示 抱歉，您是在校外访问本网站。 请您先登录学校的VPN后再访问:https://webvpn.nwu.edu.cn/",
+   "body_text": "系统提示 系统提示 抱歉 可能是由下列问题导致的： 由于网络或安全的原因，您暂时无法访问本站点，请稍后重试。",
    "audience": [
     "不限"
    ],
