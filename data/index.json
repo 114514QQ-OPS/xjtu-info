@@ -7,7 +7,7 @@
    "city": "西安",
    "count": 207,
    "ok": true,
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-12",
    "root": true
   },
   {
@@ -15,9 +15,9 @@
    "name": "西安电子科技大学",
    "short": "西电",
    "city": "西安",
-   "count": 19,
+   "count": 16,
    "ok": true,
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-12",
    "note": null,
    "sources": [
     {
@@ -35,9 +35,9 @@
    "name": "西北大学",
    "short": "西大",
    "city": "西安",
-   "count": 20,
+   "count": 19,
    "ok": true,
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-12",
    "note": null,
    "sources": [
     {
@@ -57,7 +57,7 @@
    "city": "西安",
    "count": 12,
    "ok": true,
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-12",
    "note": null,
    "sources": [
     {
@@ -85,7 +85,7 @@
    "city": "西安",
    "count": 12,
    "ok": true,
-   "fetched": "2026-12-11",
+   "fetched": "2026-12-12",
    "note": null,
    "sources": [
     {
@@ -117,5 +117,5 @@
    "note": "jwc.nwafu.edu.cn 与 jwc.nwsuaf.edu.cn 均返回 503（WAF）"
   }
  ],
- "updated": "2026-12-11"
+ "updated": "2026-12-12"
 }
