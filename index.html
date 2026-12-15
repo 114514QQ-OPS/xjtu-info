@@ -1411,10 +1411,22 @@ if ('serviceWorker' in navigator) {
       var me=null;
       arr.forEach(function(s){ if(s.code===curNow) me=s; });
       window.SCHOOL_NOTE=(me&&me.note)||'';
-      // 副标题跟着学校走：换到西电就别再写「西安交通大学」
+      // 副标题跟着学校走：换到西电就别再写「西安交通大学」；再说一句上次更新于几天前
       var subEl=document.getElementById('brandSub');
       if(subEl && me && me.name){
-        subEl.textContent = me.name + ' · 本科生通知聚合';
+        var fresh='';
+        if(me.fetched){
+          try{
+            var f=new Date(me.fetched+'T00:00:00');
+            var now=new Date();
+            var td=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+            var dd=Math.round((td-f)/86400000);
+            if(!isNaN(dd) && dd>=0){
+              fresh=' · 上次更新于 '+(dd===0?'今天':(dd+' 天前'));
+            }
+          }catch(errf){}
+        }
+        subEl.textContent = me.name + ' · 本科生通知聚合' + fresh;
         try{ document.title = '大学生信息网 · ' + (me.short||me.name) + '通知聚合'; }catch(err4){}
       }
       var em=document.getElementById('empty');
