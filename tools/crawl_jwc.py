@@ -529,6 +529,33 @@ def find_deadline(text: str, today: date, pub: date | None = None):
                 continue
             if d:
                 return d
+
+    # 第三轮：报名/预约/开放 的时间段（"12月14日—12月21日"），取区间右端。
+    # 这类句子通常不写"截止"二字，但端点就是报名截止（西电补测/C1-2 通知）。
+    # 只认「报名/预约/申请/提交/开放/登记」，不碰「测试日期」这种纯考试安排。
+    SIGNUP_KW = ("报名", "预约", "申请", "提交", "开放", "登记")
+    RANGE_RE = re.compile(
+        r"(?:20\d{2}年)?(\d{1,2})月(\d{1,2})日"
+        r"[^。；;\n]{0,12}?(?:—|–|-|~|～|至|到)"
+        r"(?:20\d{2}年)?(\d{1,2})月(\d{1,2})日")
+    for sent in re.split(r"[。；;！!\n]", flat):
+        if not any(k in sent for k in SIGNUP_KW):
+            continue
+        for m in RANGE_RE.finditer(sent):
+            mo, dd = int(m.group(3)), int(m.group(4))
+            d = None
+            for y in (today.year - 1, today.year, today.year + 1):
+                try:
+                    cand = date(y, mo, dd)
+                except ValueError:
+                    continue
+                if d is None or abs((cand - today).days) < abs((d - today).days):
+                    d = cand
+            if not d:
+                continue
+            if pub and (d < pub or d == pub):
+                continue
+            return d
     return None
 
 
