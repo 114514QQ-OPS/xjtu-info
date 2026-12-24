@@ -1,58 +1,31 @@
-// 离线可用的 service worker。
-// 关键：页面本身（HTML）也必须 network-first —— 否则部署了新页面，老用户还一直看缓存里的旧页面，
-// 而数据文件已经换成新的拆分格式，就会出现「就业 0 条」这种旧壳配新数据的事故。
-const CACHE = 'xjtu-info-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-function networkFirst(req) {
-  return fetch(req, { cache: 'no-store' }).then((r) => {
-    if (r && r.status === 200) {
-      const copy = r.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy));
-    }
-    return r;
-  }).catch(() => caches.match(req).then((hit) => hit || Response.error()));
-}
-
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-
-  // 页面与数据一律先网络：宁可慢一点，也不能让人看旧页面配新数据
-  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
-  const isData = /\/feed[^/]*\.json$/.test(url.pathname) || url.pathname.endsWith('.ics');
-  if (isDoc || isData) {
-    e.respondWith(networkFirst(req));
-    return;
-  }
-
-  // 图标等静态资源：先缓存，后台再更新
-  e.respondWith(
-    caches.match(req).then((hit) => {
-      const net = fetch(req).then((r) => {
-        if (r && r.status === 200) {
-          const copy = r.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return r;
-      }).catch(() => hit);
-      return hit || net;
-    })
-  );
-});
+const CACHE='xjtu-info-shell-20001'
+const root=self.registration.scope
+const home=new URL('index.html',root).href
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(CACHE)
+ const res=await fetch(home,{cache:'reload'})
+ if(!res.ok)throw Error('shell unavailable')
+ await c.put(home,res)
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const key of await caches.keys()){
+  if((/^xjtu-info-v[0-9]+$/.test(key)||key.startsWith('xjtu-info-shell-'))&&key!==CACHE)await caches.delete(key)
+ }
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url)
+ if(e.request.method!=='GET'||e.request.mode!=='navigate'||![home,root,new URL('offline.html',root).href].includes(u.origin+u.pathname))return
+ e.respondWith((async()=>{
+  const c=await caches.open(CACHE)
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6500)
+  try{
+   const res=await fetch(e.request,{cache:'no-store',signal:ctl.signal})
+   if(!res.ok)throw Error('unavailable')
+   if(!u.pathname.endsWith('offline.html'))await c.put(home,res.clone()).catch(()=>{})
+   return res
+  }catch{return (await c.match(home))||Response.error()}
+  finally{clearTimeout(t)}
+ })())
+})

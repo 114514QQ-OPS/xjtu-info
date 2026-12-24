@@ -1,0 +1,11 @@
+{
+  "versionCode": 4,
+  "versionName": "2.0",
+  "uiVersion": 20001,
+  "minAppCode": 4,
+  "apkSha256": "cfaff8051750a2a40c53014031afc70479226599229f696623a2bbae4b474cbc",
+  "uiSha256": "a3f8af2f1ae1f18d792f9430fbdab184dc5ddb66687dd6046edcdf12da15f935",
+  "signature": "a4AQAryxuq9wggHKYr1J56k+4pV0dD8SHvcfUIWEQChsB9dBV3IAF4j+OTDRZ9kAy2M0V01hf3f+ppaMAy8vkTwR5XVrsoRSneoWPlg/qHTb8yNfoh8zL7199eg1wW7H4RT3VlcQpYMCDcoY1Xzh1WbYKGxVv3FLJX3UfgJgpaLQkFKGR9LdMIPcM9L850fQzS3yyes/K52QPA3FYzSFkcWO6K0qL8SuCWh6XDs+n9PjQtj2VwPJ4DlgwgzrNmUqyrHpkp3DMmqr4hDryA+GgNagvlDB0IDueF6iFQbvlhc44vrKEsS+g+8f3S2mGOcxBAV3vdghYrRj9lXhcQgf2g==",
+  "apkUrl": "https://114514qq-ops.github.io/xjtu-info/app/xjtu-info.apk",
+  "uiUrl": "https://114514qq-ops.github.io/xjtu-info/offline.html"
+}

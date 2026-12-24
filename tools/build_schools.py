@@ -137,4 +137,15 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    finally:
+        # Publish v2 separately. A v2 issue must not stop the original feeds.
+        try:
+            import prepare_v2
+            output = prepare_v2.build()
+            print("v2 snapshot", output["date"], len(output["jobs"]), "jobs")
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            print("::warning::Retaining the previous v2 snapshot")

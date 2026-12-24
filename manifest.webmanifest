@@ -1,13 +1,13 @@
 {
   "name": "大学生信息网",
   "short_name": "大学生信息网",
-  "description": "西安交大本科生通知聚合：按截止日期排，学校通知 / 就业岗位 / 考试入口",
+  "description": "高校通知、招聘岗位、西交本科生机会与个人日程",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F6F2EA",
-  "theme_color": "#F6F2EA",
+  "background_color": "#f5f7fa",
+  "theme_color": "#245bde",
   "lang": "zh-CN",
   "icons": [
     {
