@@ -1,0 +1,896 @@
+[
+  {
+    "name": "西北大学",
+    "id": "4161010697",
+    "code": "nwu",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college188_01.shtml",
+    "site": "https://www.nwu.edu.cn/"
+  },
+  {
+    "name": "西安交通大学",
+    "id": "4161010698",
+    "code": "xjtu",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college170_01.shtml",
+    "site": "https://www.xjtu.edu.cn/"
+  },
+  {
+    "name": "西北工业大学",
+    "id": "4161010699",
+    "code": "nwpu",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college184_01.shtml",
+    "site": "https://www.nwpu.edu.cn/"
+  },
+  {
+    "name": "西安理工大学",
+    "id": "4161010700",
+    "code": "4161010700",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college521_01.shtml",
+    "site": "https://www.xaut.edu.cn/"
+  },
+  {
+    "name": "西安电子科技大学",
+    "id": "4161010701",
+    "code": "xidian",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college177_01.shtml",
+    "site": "https://www.xidian.edu.cn/"
+  },
+  {
+    "name": "西安工业大学",
+    "id": "4161010702",
+    "code": "4161010702",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college530_01.shtml",
+    "site": "https://www.xatu.edu.cn/"
+  },
+  {
+    "name": "西安建筑科技大学",
+    "id": "4161010703",
+    "code": "4161010703",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college523_01.shtml",
+    "site": "https://cn.xauat.edu.cn/"
+  },
+  {
+    "name": "西安科技大学",
+    "id": "4161010704",
+    "code": "4161010704",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college525_01.shtml",
+    "site": "https://www.xust.edu.cn/"
+  },
+  {
+    "name": "西安石油大学",
+    "id": "4161010705",
+    "code": "4161010705",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college526_01.shtml",
+    "site": "https://www.xsyu.edu.cn/"
+  },
+  {
+    "name": "陕西科技大学",
+    "id": "4161010708",
+    "code": "4161010708",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college533_01.shtml",
+    "site": "https://www.sust.edu.cn/"
+  },
+  {
+    "name": "西安工程大学",
+    "id": "4161010709",
+    "code": "4161010709",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college528_01.shtml",
+    "site": "https://www.xpu.edu.cn/"
+  },
+  {
+    "name": "长安大学",
+    "id": "4161010710",
+    "code": "chd",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college174_01.shtml",
+    "site": "https://www.chd.edu.cn/"
+  },
+  {
+    "name": "西北农林科技大学",
+    "id": "4161010712",
+    "code": "nwafu",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college181_01.shtml",
+    "site": "https://www.nwsuaf.edu.cn/"
+  },
+  {
+    "name": "陕西中医药大学",
+    "id": "4161010716",
+    "code": "4161010716",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college535_01.shtml",
+    "site": "http://www.sntcm.edu.cn/"
+  },
+  {
+    "name": "陕西师范大学",
+    "id": "4161010718",
+    "code": "snnu",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college183_01.shtml",
+    "site": "https://www.snnu.edu.cn/"
+  },
+  {
+    "name": "延安大学",
+    "id": "4161010719",
+    "code": "4161010719",
+    "city": "延安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college520_01.shtml",
+    "site": "https://www.yau.edu.cn/"
+  },
+  {
+    "name": "陕西理工大学",
+    "id": "4161010720",
+    "code": "4161010720",
+    "city": "汉中市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college539_01.shtml",
+    "site": "https://www.snut.edu.cn/"
+  },
+  {
+    "name": "宝鸡文理学院",
+    "id": "4161010721",
+    "code": "4161010721",
+    "city": "宝鸡市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college541_01.shtml",
+    "site": "https://www.bjwlxy.edu.cn/"
+  },
+  {
+    "name": "咸阳师范学院",
+    "id": "4161010722",
+    "code": "4161010722",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college540_01.shtml",
+    "site": "https://www.xync.edu.cn/"
+  },
+  {
+    "name": "渭南师范学院",
+    "id": "4161010723",
+    "code": "4161010723",
+    "city": "渭南市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college537_01.shtml",
+    "site": "https://www.wnu.edu.cn/"
+  },
+  {
+    "name": "西安外国语大学",
+    "id": "4161010724",
+    "code": "4161010724",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college531_01.shtml",
+    "site": "https://www.xisu.edu.cn/"
+  },
+  {
+    "name": "西北政法大学",
+    "id": "4161010726",
+    "code": "4161010726",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college544_01.shtml",
+    "site": "https://www.nwupl.edu.cn/"
+  },
+  {
+    "name": "西安体育学院",
+    "id": "4161010727",
+    "code": "4161010727",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college545_01.shtml",
+    "site": "https://www.xaipe.edu.cn/"
+  },
+  {
+    "name": "西安音乐学院",
+    "id": "4161010728",
+    "code": "4161010728",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college548_01.shtml",
+    "site": "https://www.xacom.edu.cn/"
+  },
+  {
+    "name": "西安美术学院",
+    "id": "4161010729",
+    "code": "4161010729",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college547_01.shtml",
+    "site": "https://www.xafa.edu.cn/sy.htm"
+  },
+  {
+    "name": "西安文理学院",
+    "id": "4161011080",
+    "code": "4161011080",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college552_01.shtml",
+    "site": "https://www.xawl.edu.cn/"
+  },
+  {
+    "name": "榆林大学",
+    "id": "4161011395",
+    "code": "4161011395",
+    "city": "榆林市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college538_01.shtml",
+    "site": "https://www.yulinu.edu.cn/"
+  },
+  {
+    "name": "商洛学院",
+    "id": "4161011396",
+    "code": "4161011396",
+    "city": "商洛市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college558_01.shtml",
+    "site": "http://www.slxy.edu.cn/"
+  },
+  {
+    "name": "安康学院",
+    "id": "4161011397",
+    "code": "4161011397",
+    "city": "安康市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college553_01.shtml",
+    "site": "https://www.aku.edu.cn/"
+  },
+  {
+    "name": "西安培华学院",
+    "id": "4161011400",
+    "code": "4161011400",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college554_01.shtml",
+    "site": "https://www.peihua.cn/"
+  },
+  {
+    "name": "西安财经大学",
+    "id": "4161011560",
+    "code": "4161011560",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college542_01.shtml",
+    "site": "https://www.xaufe.edu.cn/"
+  },
+  {
+    "name": "西安邮电大学",
+    "id": "4161011664",
+    "code": "4161011664",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college534_01.shtml",
+    "site": "https://www.xiyou.edu.cn/"
+  },
+  {
+    "name": "西安航空学院",
+    "id": "4161011736",
+    "code": "4161011736",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college1101_01.shtml",
+    "site": "https://www.xaau.edu.cn/"
+  },
+  {
+    "name": "西安医学院",
+    "id": "4161011840",
+    "code": "4161011840",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college536_01.shtml",
+    "site": "https://www.xiyi.edu.cn/"
+  },
+  {
+    "name": "西安欧亚学院",
+    "id": "4161012712",
+    "code": "4161012712",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college555_01.shtml",
+    "site": "https://www.eurasia.edu/"
+  },
+  {
+    "name": "西安外事学院",
+    "id": "4161012713",
+    "code": "4161012713",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college556_01.shtml",
+    "site": "https://www.xaiu.edu.cn/"
+  },
+  {
+    "name": "西安翻译学院",
+    "id": "4161012714",
+    "code": "4161012714",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college557_01.shtml",
+    "site": "http://www.xafu.edu.cn/"
+  },
+  {
+    "name": "西京学院",
+    "id": "4161012715",
+    "code": "4161012715",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college550_01.shtml",
+    "site": "https://www.xijing.edu.cn/"
+  },
+  {
+    "name": "西安思源学院",
+    "id": "4161013121",
+    "code": "4161013121",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college560_01.shtml",
+    "site": "https://www.xasyu.cn/"
+  },
+  {
+    "name": "陕西国际商贸学院",
+    "id": "4161013123",
+    "code": "4161013123",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college561_01.shtml",
+    "site": "https://www.csiic.edu.cn/",
+    "editorial_hosts": [
+      "newtsg.csiic.com"
+    ]
+  },
+  {
+    "name": "陕西服装工程学院",
+    "id": "4161013125",
+    "code": "4161013125",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college2291_01.shtml",
+    "site": "https://www.sxfu.cn/index.htm"
+  },
+  {
+    "name": "西安交通工程学院",
+    "id": "4161013569",
+    "code": "4161013569",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college1885_01.shtml",
+    "site": "https://www.xjy.edu.cn/"
+  },
+  {
+    "name": "西安交通大学城市学院",
+    "id": "4161013677",
+    "code": "4161013677",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://www.xjtucc.edu.cn/"
+  },
+  {
+    "name": "西北大学现代学院",
+    "id": "4161013678",
+    "code": "4161013678",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://www.xdxd.cn/"
+  },
+  {
+    "name": "西安建筑科技大学华清学院",
+    "id": "4161013679",
+    "code": "4161013679",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://xauat-hqc.com/"
+  },
+  {
+    "name": "西安财经大学行知学院",
+    "id": "4161013680",
+    "code": "4161013680",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://www.xacxz.edu.cn/"
+  },
+  {
+    "name": "陕西科技大学镐京学院",
+    "id": "4161013681",
+    "code": "4161013681",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://www.sxhju.cn/"
+  },
+  {
+    "name": "西安工商学院",
+    "id": "4161013682",
+    "code": "4161013682",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college2696_01.shtml",
+    "site": "https://www.xags.edu.cn/"
+  },
+  {
+    "name": "延安大学西安创新学院",
+    "id": "4161013683",
+    "code": "4161013683",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college2591_01.shtml",
+    "site": "https://www.xacxxy.com/"
+  },
+  {
+    "name": "西安电子科技大学长安学院",
+    "id": "4161013685",
+    "code": "4161013685",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "",
+    "note": "名录在列，公开校级通知源待确认"
+  },
+  {
+    "name": "西安汽车职业大学",
+    "id": "4161013738",
+    "code": "4161013738",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college1883_01.shtml",
+    "site": "https://www.xvua.edu.cn/"
+  },
+  {
+    "name": "西安明德理工学院",
+    "id": "4161013894",
+    "code": "4161013894",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college2695_01.shtml",
+    "site": "https://www.mdit.edu.cn/"
+  },
+  {
+    "name": "西安信息职业大学",
+    "id": "4161014030",
+    "code": "4161014030",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college1926_01.shtml",
+    "site": "http://www.xivuedu.com/"
+  },
+  {
+    "name": "长安大学兴华学院",
+    "id": "4161014034",
+    "code": "4161014034",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "",
+    "note": "名录在列，公开校级通知源待确认"
+  },
+  {
+    "name": "西安理工大学高科学院",
+    "id": "4161014041",
+    "code": "4161014041",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://www.xthtc.com/"
+  },
+  {
+    "name": "西安科技大学高新学院",
+    "id": "4161014042",
+    "code": "4161014042",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://www.gaoxinedu.com/"
+  },
+  {
+    "name": "陕西学前师范学院",
+    "id": "4161014390",
+    "code": "4161014390",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college2247_01.shtml",
+    "site": "https://www.snsy.edu.cn/"
+  },
+  {
+    "name": "陕西警察学院",
+    "id": "4161013819",
+    "code": "4161013819",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college1909_01.shtml",
+    "site": "https://www.snpc.edu.cn/index.htm"
+  },
+  {
+    "name": "陕西农林职业技术大学",
+    "id": "4161010966",
+    "code": "4161010966",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college1112_01.shtml",
+    "site": "https://www.ylvtc.cn/"
+  },
+  {
+    "name": "陕西工业职业技术大学",
+    "id": "4161010828",
+    "code": "4161010828",
+    "city": "咸阳市",
+    "level": "本科",
+    "ref": "https://www.gx211.cn/collegemanage/college1115_01.shtml",
+    "site": "https://www.sxpi.edu.cn/"
+  },
+  {
+    "name": "西安戏剧学院",
+    "id": "4161014945",
+    "code": "4161014945",
+    "city": "西安市",
+    "level": "本科",
+    "ref": "",
+    "site": "https://www.xaad.edu.cn/"
+  },
+  {
+    "name": "西安电力高等专科学校",
+    "id": "4161011826",
+    "code": "4161011826",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1109_01.shtml",
+    "site": "https://www.xaepi.edu.cn/"
+  },
+  {
+    "name": "陕西能源职业技术学院",
+    "id": "4161012510",
+    "code": "4161012510",
+    "city": "咸阳市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1858_01.shtml",
+    "site": "http://www.snein.edu.cn/"
+  },
+  {
+    "name": "陕西国防工业职业技术学院",
+    "id": "4161012827",
+    "code": "4161012827",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1879_01.shtml",
+    "site": "https://www.gfxy.com/"
+  },
+  {
+    "name": "西安航空职业技术学院",
+    "id": "4161012828",
+    "code": "4161012828",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1862_01.shtml",
+    "site": "https://www.xihang.com.cn/"
+  },
+  {
+    "name": "陕西财经职业技术学院",
+    "id": "4161012829",
+    "code": "4161012829",
+    "city": "咸阳市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1856_01.shtml",
+    "site": "https://www.scy.cn/"
+  },
+  {
+    "name": "陕西交通职业技术学院",
+    "id": "4161012830",
+    "code": "4161012830",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1857_01.shtml",
+    "site": "https://www.scct.cn/"
+  },
+  {
+    "name": "陕西职业技术学院",
+    "id": "4161012831",
+    "code": "4161012831",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1860_01.shtml",
+    "site": "https://www.svtc.edu.cn/"
+  },
+  {
+    "name": "西安高新科技职业学院",
+    "id": "4161013122",
+    "code": "4161013122",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1905_01.shtml",
+    "site": "http://www.xhtu.com.cn/"
+  },
+  {
+    "name": "西安城市建设职业学院",
+    "id": "4161013124",
+    "code": "4161013124",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1899_01.shtml",
+    "site": "https://xacsjsedu.com/"
+  },
+  {
+    "name": "陕西铁路工程职业技术学院",
+    "id": "4161013566",
+    "code": "4161013566",
+    "city": "渭南市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1887_01.shtml",
+    "site": "https://www.sxri.net/"
+  },
+  {
+    "name": "宝鸡职业技术学院",
+    "id": "4161013567",
+    "code": "4161013567",
+    "city": "宝鸡市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1897_01.shtml",
+    "site": "https://www.bjvtc.com/"
+  },
+  {
+    "name": "陕西航空职业技术学院",
+    "id": "4161013568",
+    "code": "4161013568",
+    "city": "汉中市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1893_01.shtml",
+    "site": "https://www.sxhkxy.com/"
+  },
+  {
+    "name": "陕西电子信息职业技术学院",
+    "id": "4161013570",
+    "code": "4161013570",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1878_01.shtml",
+    "site": "https://www.sxitu.com/"
+  },
+  {
+    "name": "陕西邮电职业技术学院",
+    "id": "4161013736",
+    "code": "4161013736",
+    "city": "咸阳市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1945_01.shtml",
+    "site": "https://www.sptc.sn.cn/html/index.html"
+  },
+  {
+    "name": "西安海棠职业学院",
+    "id": "4161013737",
+    "code": "4161013737",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1928_01.shtml",
+    "site": "https://www.xahtxy.cn/"
+  },
+  {
+    "name": "西安健康工程职业学院",
+    "id": "4161013739",
+    "code": "4161013739",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1120_01.shtml",
+    "site": "https://www.xajkgc.cn/"
+  },
+  {
+    "name": "陕西经济管理职业技术学院",
+    "id": "4161013932",
+    "code": "4161013932",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1922_01.shtml",
+    "site": "",
+    "note": "名录在列，公开校级通知源待确认"
+  },
+  {
+    "name": "西安铁路职业技术学院",
+    "id": "4161013945",
+    "code": "4161013945",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1126_01.shtml",
+    "site": "http://www.xatzy.com/"
+  },
+  {
+    "name": "咸阳职业技术学院",
+    "id": "4161013946",
+    "code": "4161013946",
+    "city": "咸阳市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1135_01.shtml",
+    "site": "https://www.xianyangzhiyuan.cn/",
+    "editorial_hosts": [
+      "jycy.xypi.edu.cn"
+    ]
+  },
+  {
+    "name": "西安职业技术学院",
+    "id": "4161013947",
+    "code": "4161013947",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1140_01.shtml",
+    "site": "https://www.xzyedu.com.cn/"
+  },
+  {
+    "name": "商洛职业技术学院",
+    "id": "4161013948",
+    "code": "4161013948",
+    "city": "商洛市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1930_01.shtml",
+    "site": "https://www.slzyjsxy.com/"
+  },
+  {
+    "name": "汉中职业技术学院",
+    "id": "4161013949",
+    "code": "4161013949",
+    "city": "汉中市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1932_01.shtml",
+    "site": "https://www.hzvtc.cn/"
+  },
+  {
+    "name": "延安职业技术学院",
+    "id": "4161013950",
+    "code": "4161013950",
+    "city": "延安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1937_01.shtml",
+    "site": "https://www.yapt.edu.cn/"
+  },
+  {
+    "name": "渭南职业技术学院",
+    "id": "4161013951",
+    "code": "4161013951",
+    "city": "渭南市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1942_01.shtml",
+    "site": "https://www.wnzy.net/"
+  },
+  {
+    "name": "安康职业技术学院",
+    "id": "4161013952",
+    "code": "4161013952",
+    "city": "安康市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1123_01.shtml",
+    "site": "https://www.akvtc.cn/"
+  },
+  {
+    "name": "铜川职业技术学院",
+    "id": "4161013953",
+    "code": "4161013953",
+    "city": "铜川市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1855_01.shtml",
+    "site": "https://www.tczyxy.net/"
+  },
+  {
+    "name": "陕西青年职业学院",
+    "id": "4161014028",
+    "code": "4161014028",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1868_01.shtml",
+    "site": "https://www.sxqzy.com/"
+  },
+  {
+    "name": "陕西工商职业学院",
+    "id": "4161014029",
+    "code": "4161014029",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1874_01.shtml",
+    "site": "https://www.snbc.edu.cn/",
+    "editorial_hosts": [
+      "xgb.ousn.edu.cn"
+    ]
+  },
+  {
+    "name": "陕西旅游烹饪职业学院",
+    "id": "4161014031",
+    "code": "4161014031",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1865_01.shtml",
+    "site": "https://www.sntcc.cn/"
+  },
+  {
+    "name": "西安医学高等专科学校",
+    "id": "4161014222",
+    "code": "4161014222",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1851_01.shtml",
+    "site": "https://www.xagdyz.com/"
+  },
+  {
+    "name": "榆林职业技术学院",
+    "id": "4161014318",
+    "code": "4161014318",
+    "city": "榆林市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1949_01.shtml",
+    "site": "https://www.yulinvtc.com.cn/"
+  },
+  {
+    "name": "陕西艺术职业学院",
+    "id": "4161014488",
+    "code": "4161014488",
+    "city": "西安市",
+    "level": "专科",
+    "ref": "",
+    "site": "https://www.sxavc.edu.cn/"
+  },
+  {
+    "name": "神木职业技术学院",
+    "id": "4161014650",
+    "code": "4161014650",
+    "city": "榆林市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college2622_01.shtml",
+    "site": "https://www.smzy.edu.cn/"
+  },
+  {
+    "name": "宝鸡三和职业学院",
+    "id": "4161014651",
+    "code": "4161014651",
+    "city": "宝鸡市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college2623_01.shtml",
+    "site": "https://www.sxshxy.cn/"
+  },
+  {
+    "name": "榆林能源科技职业学院",
+    "id": "4161014737",
+    "code": "4161014737",
+    "city": "榆林市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college2781_01.shtml",
+    "site": "https://ylnkxy.com/"
+  },
+  {
+    "name": "宝鸡中北职业学院",
+    "id": "4161014770",
+    "code": "4161014770",
+    "city": "宝鸡市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college3043_01.shtml",
+    "site": "https://www.bjzbzyxy.com/?index/"
+  },
+  {
+    "name": "陕西机电职业技术学院",
+    "id": "4261050084",
+    "code": "4261050084",
+    "city": "宝鸡市",
+    "level": "专科",
+    "ref": "https://www.gx211.cn/collegemanage/college1949_01.shtml",
+    "site": "https://www.sxjdzy.cn/"
+  }
+]

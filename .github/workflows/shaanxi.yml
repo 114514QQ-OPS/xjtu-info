@@ -1,0 +1,51 @@
+name: 陕西高校学生通知
+
+on:
+  schedule:
+    - cron: "20 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装公告解析依赖
+        run: python -m pip install "lxml>=5,<7"
+      - name: 采集前核验学生筛选规则
+        run: |
+          python -m unittest discover -s tools/v3/rules
+          python tools/v3/collector/test_collect.py
+          python tools/v3/test_pipeline.py
+      - name: 核验各校公开页面并生成学生通知
+        run: python tools/v3/refresh.py
+      - name: 提交已完成的快照
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- data/workspace-v3.json
+          if git diff --cached --quiet; then exit 0; fi
+          git fetch origin main
+          if ! git diff --quiet HEAD origin/main -- tools/v3 .github/workflows/shaanxi.yml; then
+            echo "采集程序在本轮运行期间变更，保留线上快照。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "更新陕西高校学生通知 $(date +%F)"
+          git rebase origin/main
+          git push origin HEAD:main
+
