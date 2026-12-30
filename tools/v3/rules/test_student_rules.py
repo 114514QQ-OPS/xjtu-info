@@ -129,6 +129,14 @@ class StudentRuleTests(unittest.TestCase):
             ("关于假期作业命题工作的通知", "请各任课教师提交命题方案，院系汇总后上报。", False, None),
             ("关于2027年全国硕士研究生招生考试初试有关事项的通知", "入场查验各位考生的准考证与身份证。", True, None),
             ("关于全国硕士研究生招生考试初试监考人员培训的通知", "拟任监考人员需熟悉考生准考证查验流程。", False, None),
+            ("西安工业大学暑期实践队开展中外文化互鉴暑期社会实践活动", "暑期实践队首站来到滦镇，九位大学生志愿者与二十五名小学生共同参与活动。", False, None),
+            ("2026年大学生暑期社会实践成果展示暨总结大会", "大学生暑期社会实践活动圆满落幕。", False, None),
+            ("校团委开展2026年大学生暑期三下乡社会实践活动总结答辩", "答辩现场，各团队依次上台汇报。", False, None),
+            ("关于招募暑期社会实践团队的通知", "全校学生可报名，学校将举办暑期社会实践。", True, None),
+            ("关于开展2026年下半年全国大学英语四、六级考试考务人员培训工作的通知", "培训材料包括考生守则；请各考务人员按时参加。", False, None),
+            ("关于开展2025届毕业生培养质量评价的通知", "2025届毕业生可扫描二维码填写问卷。", True, None),
+            ("关于开展毕业生培养质量评价的通知", "请各学院报送指标，汇总毕业生满意度。", False, None),
+            ("2027届毕业生冬季网络招聘会邀请函", "尊敬的用人单位，欢迎参会。学生参会方式：进入个人中心投递简历。", True, None),
             ("西安工商学院学生辅修专业管理办法的公示", "有意修读辅修专业的学生可查阅教务处公示的管理办法全文。", True, None),
             ("关于开展辅修专业教学单位考核的通知", "各教学单位报送师资情况，有关材料由负责人签字。", False, None),
             ("西安戏剧学院特殊困难学生资助工作实施办法（试行）", "本校在校生可查阅学费减免规定，符合条件的学生可向辅导员申请并提交证明材料。", True, None),
@@ -144,6 +152,23 @@ class StudentRuleTests(unittest.TestCase):
             with self.subTest(title=title):
                 d = classify_notice(title, excerpt)
                 self.assertEqual((keep, opportunity), (d["keep"], d["opportunity"]))
+
+    def test_manually_verified_articles(self):
+        fixture = Path(__file__).resolve().with_name("manual-verified.json")
+        if not fixture.exists():
+            self.skipTest("manual official articles are not installed with the rules")
+        schools = json.loads(fixture.read_text(encoding="utf-8-sig"))
+        seen = set()
+        for school, row in schools.items():
+            sources = {s["url"] for s in row["sources"]}
+            for article in row["items"]:
+                with self.subTest(school=school, title=article["title"]):
+                    self.assertNotIn(article["url"], seen)
+                    seen.add(article["url"])
+                    self.assertIn(article["source_url"], sources)
+                    self.assertRegex(article["published_at"], r"^\d{4}-\d{2}-\d{2}$")
+                    self.assertTrue(classify_notice(article["title"], article["summary"],
+                                                    source=article["source"], school=school)["keep"])
 
     def test_official_snapshot(self):
         snapshot = Path(__file__).resolve().parents[1] / "online-v2/data/workspace-v2.json"

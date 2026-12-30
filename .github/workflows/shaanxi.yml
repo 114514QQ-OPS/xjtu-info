@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "20 1 * * *"
   workflow_dispatch:
+    inputs:
+      publish_snapshot:
+        description: "把本次核验后的快照发布到网站"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -32,7 +37,16 @@ jobs:
           python tools/v3/test_pipeline.py
       - name: 核验各校公开页面并生成学生通知
         run: python tools/v3/refresh.py
+      - name: 汇总本次核验结果
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          with open('data/workspace-v3.json', encoding='utf8') as stream:
+              counts = json.load(stream)['coverage']
+          print(f"名录 {counts['schools']} 校，读取校方资料 {counts['readable']} 校，收录学生通知 {counts['notices']} 条。")
+          PY
       - name: 提交已完成的快照
+        if: github.event_name == 'schedule' || inputs.publish_snapshot
         shell: bash
         run: |
           set -euo pipefail

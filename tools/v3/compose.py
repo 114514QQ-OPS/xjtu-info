@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / 'rules'))
 from student_rules import classify_notice
+from notice_brief import student_brief
 
 MOE = 'https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/A03/202606/t20260618_1441074.html'
 TZ = timezone(timedelta(hours=8))
@@ -121,7 +122,7 @@ def build(old, schools, raw, indexed, today):
                     row['stale']=True
                 deadline=source.get('deadline') or verified_deadline(body)
                 if deadline:row.update(deadline=deadline,events=[[deadline,'','报名或申请截止']])
-                row['summary']=source.get('brief') or student_facts(body)
+                row['summary']=source.get('brief') or student_brief(title,body) or student_facts(body)
             else:row=dict(source)
             row.update(school_code=code,category=result['category'],scope=result['scope'],relevance=result['reason'])
             if kind_source=='reviewed':
@@ -143,8 +144,9 @@ def build(old, schools, raw, indexed, today):
             by_url[link]=project
         rows.sort(key=lambda r:r['published_at'],reverse=True)
         current_rows=[r for r in rows if r['published_at']>=recent]
-        archive_only=bool(rows and not current_rows)
-        rows=current_rows or rows[:8]
+        relevant=[r for r in rows if r['published_at']>=recent or any(e[0]>=day for e in r['events'])]
+        archive_only=bool(rows and not relevant)
+        rows=relevant or rows[:8]
         notices[code]=rows
         school.update(archive_only=archive_only,recent_notice_count=len(current_rows))
         school.update(ok=source_status=='ready',source_status=source_status,checked_at=checked,fetched=(checked if fresh else day if extra_live else max(previous,record.get('lastSuccessAt') or '',max((r.get('verified_at','') for r in extra.get('items',[])),default='')))[:10],sources=sources,notice_count=len(rows),root=code=='xjtu')

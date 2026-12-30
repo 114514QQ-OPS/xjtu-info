@@ -31,7 +31,7 @@ ADMIN = rx(
     r"辅导员.{0,8}(?:培训|素质能力|职级|选聘|职称)|高校思想政治工作优秀文章|"
     r"(?:专任教师|学科带头人|博士后|高层次人才|专职教师|银龄教师).{0,8}(?:招聘|招募|遴选|选聘)|"
     r"(?:招聘|选聘).{0,6}(?:专任教师|学科带头人|博士后|高层次人才|专职辅导员)|"
-    r"干部任免|岗位聘任|职称评聘|专业技术职务评审|岗位竞聘|监考人员|监考教师|考务培训|"
+    r"干部任免|岗位聘任|职称评聘|专业技术职务评审|岗位竞聘|监考人员|监考教师|考务(?:人员|工作人员)?培训|"
     r"成人高考招生简章|普通高考招生章程|高职分类(?:考试)?招生章程|面向社会公开招聘|"
     r"普通高校招生考试报名|初中起点五年|(?:普通高考|高职分类考试|分类考试招生).{0,16}(?:预录取|报考指南|成绩发布)|"
     r"(?:命题征集与报送|产业命题征集|实践基地建设及大学生竞赛工作|竞赛目录.{0,8}(?:调整|增补|申报)|试卷检查工作)|"
@@ -55,11 +55,14 @@ NEWS = rx(
     r"(?:我校|我院|学院|学校)(?:于.{0,10})?(?:举办了|召开了|举行了)|(?:我校|我院|学院|学校)召开.{0,26}(?:会议|研讨会|工作会|评审会)"
 )
 RECAP = rx(r"(?:学校|我校|我院|学院|职院|大学|铁院|美院|就业指导中心|招生就业处)(?:组织)?(?:举办|举行|召开)(?:了)?[^，。]*"
-           r"|(?:学校|学院|职院|大学)开展.{0,18}(?:会议|调度会|推进会|研讨会)")
+           r"|(?:学校|学院|职院|大学)开展.{0,18}(?:会议|调度会|推进会|研讨会)"
+           r"|(?:实践队|实践团|服务队).{0,8}(?:开展|走进|走访|奔赴|深入).{0,36}(?:实践|服务|活动)"
+           r"|团委开展.{0,32}(?:实践活动总结答辩|成果汇报)")
 ANNOUNCED = rx(r"通知|预告|报名|将于|即将|拟于|温馨提示|议程|邀请函")
 COMPLETED_EVENT = rx(r"(?:近日|日前|本月|上周|[0-9]+月[0-9]+日)[^。]{0,95}?"
                      r"(?:开展了|举行了|举办了|落下帷幕|拉开帷幕|圆满结束|取得圆满成功)"
-                     r"|(?:师生|学生|学子)[^。]{0,28}(?:开展了|参加了|取得佳绩)")
+                     r"|(?:师生|学生|学子)[^。]{0,28}(?:开展了|参加了|取得佳绩)"
+                     r"|(?:实践活动|总结大会|成果展示|启动仪式|答辩现场)[^。]{0,70}(?:圆满落幕|依次上台|活动现场|圆满结束|拉开帷幕)")
 EMPLOYER_INVITE = rx(r"(?:尊敬的|亲爱的|诚邀|邀请)(?:各|广大|各位)?(?:用人单位|参展企业|参会企业)|"
                      r"(?:用人单位|参展企业)(?:参会|参展|参展报名)方式")
 INVITATION = rx(r"报名|申请|招募|征集|招新|选拔|招收|夏令营.{0,4}招生|开始选课")
@@ -177,7 +180,7 @@ def classify_notice(title, body="", *, source="", school="") -> dict:
         result.update(audience="staff", reason="采购、人事或教学建设事务")
         return result
     if NEWS.search(title) or (not ANNOUNCED.search(title) and
-                              (RECAP.search(title) or COMPLETED_EVENT.search(body[:380]))):
+                              (RECAP.search(title) or COMPLETED_EVENT.search(body[:1400]))):
         result["reason"] = "活动报道或工作动态"
         return result
     if STAFF_ONLY.search(body[:1800]) and not STUDENT_ELIGIBLE.search(body[:1800]):
@@ -186,7 +189,8 @@ def classify_notice(title, body="", *, source="", school="") -> dict:
 
     actor = DIRECT_ACTION.search(body)
     schedule = SCHEDULE.search(body)
-    if ("招聘会" in title or "双选会" in title) and EMPLOYER_INVITE.search(body[:700]) and not actor:
+    student_job_steps = re.search(r"学生参会方式|毕业生参会方式|求职者参会指引|(?:求职学生|毕业生)[^。；]{0,20}(?:投递简历|申请岗位|浏览岗位)", body)
+    if ("招聘会" in title or "双选会" in title) and EMPLOYER_INVITE.search(body[:700]) and not (actor or student_job_steps):
         result.update(audience="staff", reason="招聘会正文邀请用人单位参展")
         return result
     if PROC.search(title) and not actor:
@@ -239,7 +243,7 @@ def classify_notice(title, body="", *, source="", school="") -> dict:
         category, reason = "学生发展", "学校征集学生可提交的作品"
     elif re.search("毕业.{0,6}论文|学位论文", title) and re.search(r"(?:硕士|博士)研究生提交学位论文", body):
         category, reason = "学籍办事", "正文列出毕业生提交论文的步骤"
-    elif "毕业生" in title and "调查" in title and re.search(r"(?:毕业生|学生)[^。；]{0,35}(?:问卷|答卷|填写|作答|参与调查|填答)", body):
+    elif "毕业生" in title and re.search(r"调查|培养质量评价", title) and re.search(r"(?:毕业生|学生)[^。；]{0,35}(?:问卷|答卷|填写|作答|参与调查|填答)", body):
         category, reason = "实习就业", "正文说明毕业生参与调查的方式"
     elif actor and (SESSION.search(title) or PROC.search(title) or STUDENT_SERVICE.search(title)):
         category = "选课考试" if re.search("考核|考试|教材", title) else "学生发展"
