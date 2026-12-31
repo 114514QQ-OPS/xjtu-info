@@ -1,9 +1,10 @@
-import copy
 import unittest
-from datetime import date
+from datetime import date, datetime
 
-from compose import build, verified_deadline
-from refresh import prior_state
+from compose import RULE_REVISION, TZ, build, verified_deadline
+from refresh import prior_state, up_to_date
+from schedules import VERIFIED, annotate, expired, infer_application, review
+from student_rules import classify_notice
 
 class SnapshotTests(unittest.TestCase):
     def test_only_explicit_application_dates(self):
@@ -19,6 +20,63 @@ class SnapshotTests(unittest.TestCase):
             ('报名截止2027年2月3日。申请截止2027年2月4日。',None)]:
             with self.subTest(body=body):
                 self.assertEqual(verified_deadline(body),expected)
+
+    def test_clock_and_full_article(self):
+        body='赛事介绍。'*210+'报名截止时间为2027年1月15日中午12:00，比赛时间为2027年3月2日。'
+        row=infer_application(body)
+        self.assertEqual(row['deadline_time'],'12:00')
+        self.assertFalse(expired(row,datetime(2027,1,15,11,59,tzinfo=TZ)))
+        self.assertTrue(expired(row,datetime(2027,1,15,12,0,tzinfo=TZ)))
+        self.assertTrue(expired(infer_application('报名时间：2027年1月8日前。'),datetime(2027,1,8,tzinfo=TZ)))
+        self.assertFalse(expired(infer_application('报名截止2027年1月8日。'),datetime(2027,1,8,23,59,tzinfo=TZ)))
+        self.assertEqual(infer_application('报名时间：2026年12月3日—2027年1月10日下午5时前。')['deadline_time'],'17:00')
+
+    def test_ambiguous_and_non_student_deadlines(self):
+        for body in ['教师报名截止2027年1月10日','企业报名截止2027年1月7日。学生免报名。','报名截止2027年3月7日24:00',
+                     '申请截止2027年2月2日，美国时间。','学生报名截止2027年2月1日。现延期至2027年2月3日。',
+                     '校赛时间2027年4月4日，报名时间另行通知。','报名时间：2026年12月30日-1月2日。']:
+            with self.subTest(body=body):
+                self.assertEqual(infer_application(body),{})
+
+    def test_application_gate_and_archived_notices(self):
+        row={'deadline':'2026-12-01','events':[['2026-12-01','','校内报名'],['2027-02-28','','系统提交']]}
+        self.assertTrue(expired(row,datetime(2026,12,31,tzinfo=TZ)))
+        self.assertFalse(expired({'events':[['2026-12-12','','已举行的讲座']]},datetime(2026,12,31,tzinfo=TZ)))
+        annotate(row,{'state':'conflict'})
+        self.assertNotIn('deadline',row)
+        self.assertFalse(row['events'])
+
+    def test_review_scoped_to_article(self):
+        for url,rule in VERIFIED.items():
+            with self.subTest(url=url):
+                source={'url':url,'published_at':rule['published_at']}
+                self.assertEqual(review(source,rule['school']),rule)
+                self.assertFalse(review({**source,'published_at':'2099-01-01'},rule['school']))
+                self.assertFalse(review(source,'unrelated'))
+                events=rule.get('events',[])
+                self.assertEqual([e[0] for e in events],sorted(e[0] for e in events))
+                for event in events:
+                    date.fromisoformat(event[0])
+                    for t in event[3:5]:
+                        if t:datetime.strptime(t,'%H:%M')
+                if rule.get('deadline'):
+                    self.assertIn(rule['deadline'],[e[0] for e in events])
+                    if rule.get('deadline_time'):
+                        self.assertTrue(any(e[0]==rule['deadline'] and len(e)>3 and e[3]==rule['deadline_time'] for e in events))
+
+    def test_update_order_and_retry(self):
+        day='2027-01-01'
+        legacy={'date':day}
+        previous={'date':day,'legacy_date':day,'coverage':{'notices':1},'rules_revision':RULE_REVISION}
+        self.assertTrue(up_to_date(previous,legacy,day))
+        for delta in [{'date':'2026-12-31'},{'legacy_date':'2026-12-31'},{'coverage':{}},{'rules_revision':'stale'}]:
+            self.assertFalse(up_to_date({**previous,**delta},legacy,day))
+
+    def test_admin_and_recap(self):
+        for title in ['关于做好2027年本科生学科竞赛申报工作的通知','我校组织2027届毕业生赴某大学参加联盟招聘会',
+                      '关于开展毕业生离校宿舍专项检查及封存工作的通知','学校推普团队获社会实践优秀团队并收到来信表扬']:
+            self.assertFalse(classify_notice(title,'请学生报名')['keep'])
+        self.assertTrue(classify_notice('关于开展大学生数学竞赛报名的通知','全日制本科生可报名。')['keep'])
 
     def test_school_status_and_carryover(self):
         base={'date':'2026-12-29','schools':[],'notices':{},'projects':[],'jobs':[],'exam':[],'contest':[],'grad':[],'sources':[]}
@@ -37,6 +95,10 @@ class SnapshotTests(unittest.TestCase):
         expired=build(base,school,cached,{},date(2027,1,6))
         self.assertEqual(expired['projects'],[])
         self.assertTrue(expired['notices']['a'])
+        cached['schools']['a']['retired']=[item['url']]
+        removed=build(base,school,cached,{'a':{'items':[item]}},date(2026,12,31))
+        self.assertFalse(removed['projects'])
+        self.assertFalse(removed['notices']['a'])
 
 if __name__=='__main__':
     unittest.main()

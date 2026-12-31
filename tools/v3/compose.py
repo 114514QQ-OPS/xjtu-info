@@ -10,18 +10,14 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / 'rules'))
-from student_rules import classify_notice
+from student_rules import classify_notice, non_student_topic
 from notice_brief import student_brief
+from schedules import REVIEW_ONLY, annotate, describe, expired, infer_application, review
 
 MOE = 'https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/A03/202606/t20260618_1441074.html'
 TZ = timezone(timedelta(hours=8))
 RULE_REVISION=hashlib.sha256((HERE/'rules/student_rules.py').read_bytes()).hexdigest()[:16]
 TAGS = {'科研':'科研训练', '交流':'交流访学', '竞赛':'科技竞赛', '实习':'企业实习'}
-DEADLINE = re.compile(r'(?:报名|申请|提交申请|提交报名材料)(?:的)?(?:截止(?:时间|日期)?|时间截止)(?:为|至|是)?[：:\s]*(20\d{2})\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})日?')
-FULL_DATE=r'(20\d{2})\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})(?!\d)\s*日?'
-WINDOW=re.compile(r'(?:网上)?(?:报名|申请)(?:缴费)?(?:时间|日期)[：:\s]*(?:为|从)?\s*(?:(?:即日起|即日|现在)\s*)?(?:至|到|截至|截止至)\s*'+FULL_DATE)
-PERIOD=re.compile(r'(?:报名|申请)(?:缴费)?(?:时间|日期)[：:\s]*(?:为|从)?\s*'+FULL_DATE+r'\s*(?:至|到|—+|–+|~|－+|-+)\s*(?:(20\d{2})\s*[年./-]\s*)?(\d{1,2})\s*[月./-]\s*(\d{1,2})(?!\d)日?')
-BEFORE=re.compile(r'(?:报名|申请)(?:缴费)?时间[：:\s]*'+FULL_DATE+r'(?:前|为止|截止)')
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 def save(path, data):
@@ -42,17 +38,7 @@ def urlkey(url):
     p=urlsplit(url)
     return (p.netloc.lower(),p.path.rstrip('/'),p.query,p.fragment)
 def verified_deadline(body):
-    dates=set()
-    matches=DEADLINE.findall(body)+WINDOW.findall(body)+BEFORE.findall(body)
-    for y,m,d,ey,em,ed in PERIOD.findall(body):
-        try:
-            if date(int(ey or y),int(em),int(ed))>=date(int(y),int(m),int(d)):
-                matches.append((ey or y,em,ed))
-        except ValueError:pass
-    for y,m,d in matches:
-        try: dates.add(date(int(y),int(m),int(d)).isoformat())
-        except ValueError: pass
-    return next(iter(dates)) if len(dates)==1 else None
+    return infer_application(body).get('deadline')
 
 def student_facts(body):
     """Summarize only concrete facts visible in the school text."""
@@ -67,7 +53,8 @@ def student_facts(body):
     if materials:info.append('相关材料包括'+'、'.join(materials[:3]))
     if systems:info.append('涉及平台为'+'、'.join(systems[:2]))
     return '。'.join(info)+'。' if info else ''
-def build(old, schools, raw, indexed, today):
+def build(old, schools, raw, indexed, today, moment=None):
+    moment=moment or datetime.combine(today, datetime.min.time(),tzinfo=TZ)
     day=today.isoformat()
     recent=(today-timedelta(days=185)).isoformat()
     archive_floor=(today-timedelta(days=365)).isoformat()
@@ -75,11 +62,27 @@ def build(old, schools, raw, indexed, today):
     legacy={s['code']:s for s in old['schools']}
     notices={}
     projects=[]
+    follow_up=[]
     for p in old['projects']:
         host=urlsplit(p['url']).hostname or ''
         if not web(p['url']): continue
         code='xjtu' if host.endswith('.xjtu.edu.cn') else 'external'
-        projects.append(dict(p,school_code=code))
+        project=dict(p,school_code=code)
+        annotate(project, review(p,code))
+        if expired(project,moment):
+            if any(e[0]>=day for e in project.get('events',[])):
+                follow_up.append(dict(project,date_status='closed',availability='已截止'))
+            continue
+        project['availability']=describe(project,moment)
+        projects.append(project)
+    jobs=[]
+    for original in old['jobs']:
+        job=dict(original)
+        if job.get('deadline') and expired(job,moment):
+            continue
+        if job.get('opptype'):
+            job['availability']=describe(job,moment)
+        jobs.append(job)
     by_url={urlkey(p['url']):p for p in projects}
     summary={'schools':len(schools),'readable':0,'with_notices':0,'notices':0,'with_recent_notices':0,'recent_notices':0,'archive_only_schools':0,'source_rows':0}
     school_rows=[]
@@ -100,13 +103,15 @@ def build(old, schools, raw, indexed, today):
         source_status='ready' if (fresh or extra_live or local_live) else 'stale' if record.get('status')=='stale' or local or extra.get('items') else 'failed' if school.get('site') and checked else 'pending'
         sources=[{k:r[k] for k in ('name','url','status','count') if k in r} for r in record.get('sources',[]) if web(r.get('url'))]
         entry_rows=[(r,'legacy') for r in local]+[(r,'campus') for r in record.get('items',[])]+[(r,'reviewed') for r in extra.get('items',[])]
+        retired={urlkey(url) for url in record.get('retired',[]) if web(url)}
         for source,kind_source in entry_rows:
             title=clean(source.get('title')); url=source.get('url',''); stamp=source.get('published_at','')
             if not title or not web(url) or not archive_floor<=stamp<=day:continue
             link=urlkey(url)
             name_key=re.sub(r'[\s　]+','',title)
-            if link in seen or name_key in seen:continue
+            if link in seen or name_key in seen or link in retired or non_student_topic(title):continue
             body=clean(source.get('excerpt') or source.get('summary'))
+            rule=review(source,code)
             result=source.get('reviewed') if kind_source=='reviewed' or (kind_source=='campus' and (source.get('stale') or record.get('status')=='stale')) else None
             if not result:
                 result=classify_notice(title,body,source=source.get('source',''),school=code)
@@ -120,8 +125,14 @@ def build(old, schools, raw, indexed, today):
                 row['verified_at']=(source.get('verified_at') or record.get('lastSuccessAt') or checked)[:10]
                 if (kind_source=='campus' and record.get('status')=='stale') or (kind_source=='reviewed' and not fresh and row['verified_at']<day):
                     row['stale']=True
-                deadline=source.get('deadline') or verified_deadline(body)
-                if deadline:row.update(deadline=deadline,events=[[deadline,'','报名或申请截止']])
+                if source.get('deadline'):
+                    row['deadline']=source['deadline']
+                    if not row['events']:
+                        row['events']=[[row['deadline'],'','报名或申请截止']]
+                    for field in ('before_date','deadline_time'):
+                        if field in source:row[field]=source[field]
+                elif not rule and not row['events'] and result['opportunity']:
+                    annotate(row,infer_application(source.get('schedule_text') or body))
                 row['summary']=source.get('brief') or student_brief(title,body) or student_facts(body)
             else:row=dict(source)
             row.update(school_code=code,category=result['category'],scope=result['scope'],relevance=result['reason'])
@@ -129,17 +140,28 @@ def build(old, schools, raw, indexed, today):
                 column=source.get('source_url') or url
                 if web(column) and not any(s['url']==column for s in sources):
                     sources.append({'url':column,'name':source.get('source') or entry['name'],'status':'verified','count':1})
+            annotate(row,rule)
+            if row.get('deadline') and row.get('events') and all(e[2]=='相关日期' for e in row['events']):
+                row.pop('deadline',None)
+                row.pop('days_left',None)
+            if row.get('deadline'):
+                row['days_left']=(date.fromisoformat(row['deadline'])-today).days
+            if expired(row,moment):
+                row['date_status']='closed'
             rows.append(row)
-            kind=result['opportunity']
+            kind=rule.get('opportunity') or result['opportunity']
             if code=='xjtu' and re.search(r'第\s*38\s*届.{0,5}腾飞杯',title):
-                original=next((p for p in projects if p['id']=='opp_tt'),None)
+                original=next((p for p in projects+follow_up if p['id']=='opp_tt'),None)
                 if original:
                     row['related_project_id']=original['id']
+                    for name in ('events','deadline','before_date','deadline_time','date_status','dates_checked_at'):
+                        if name in original:row[name]=original[name]
+                    if row.get('deadline'):row['days_left']=(date.fromisoformat(row['deadline'])-today).days
                     continue
-            if not kind or link in by_url or stamp<recent:continue
+            if not kind or link in by_url or stamp<recent or row.get('date_status') in REVIEW_ONLY or (row['events'] and row['events'][-1][0]<day):continue
             deadline=row.get('deadline')
-            if (deadline and deadline<day) or (not deadline and stamp<open_window):continue
-            project=dict(row,opptype=kind,group='机会',offerOrder=2,tags=[TAGS[kind]],line=entry['name']+' · '+kind,availability='报名状态见原文' if not deadline else '',brief=row.get('summary',''),who='参加资格与提交要求见校方原文。')
+            if not deadline and stamp<open_window:continue
+            project=dict(row,opptype=kind,group='机会',offerOrder=2,tags=[TAGS[kind]],line=entry['name']+' · '+kind,availability=describe(row,moment),brief='' if row.get('note') else row.get('summary',''),who=row.get('who') or '参加资格与提交要求见校方原文。')
             projects.append(project)
             by_url[link]=project
         rows.sort(key=lambda r:r['published_at'],reverse=True)
@@ -150,6 +172,10 @@ def build(old, schools, raw, indexed, today):
         notices[code]=rows
         school.update(archive_only=archive_only,recent_notice_count=len(current_rows))
         school.update(ok=source_status=='ready',source_status=source_status,checked_at=checked,fetched=(checked if fresh else day if extra_live else max(previous,record.get('lastSuccessAt') or '',max((r.get('verified_at','') for r in extra.get('items',[])),default='')))[:10],sources=sources,notice_count=len(rows),root=code=='xjtu')
+        if not rows and source_status=='pending':
+            school['source_note']='暂未核实该校独立的学生通知栏目，未混入其他院校的公告。'
+        if not rows and source_status=='failed':
+            school['source_note']={'4161013680':'校方网页要求验证，请从学校官网查看最新通知。','4161013739':'校方网页限制自动读取，请从学校官网查看最新通知。'}.get(code,'本次未读到通知，请先查看学校官网。')
         if record.get('partial'):school['partial']=True
         if old_school.get('short'):school['short']=old_school['short']
         school_rows.append(school)
@@ -161,7 +187,7 @@ def build(old, schools, raw, indexed, today):
         summary['archive_only_schools']+=archive_only
         summary['source_rows']+=len(sources)
     if len({s['code'] for s in schools})!=len(schools) or not school_rows:raise ValueError('Invalid school directory')
-    return {**old,'schema':3,'date':day,'legacy_date':old['date'],'rules_revision':RULE_REVISION,'schools':school_rows,'notices':notices,'projects':projects,'coverage':summary,'directory':{'as_of':'2026-06-17','source':MOE}}
+    return {**old,'schema':3,'date':day,'generated_at':moment.isoformat(timespec='seconds'),'legacy_date':old['date'],'rules_revision':RULE_REVISION,'schools':school_rows,'notices':notices,'projects':projects,'follow_up':follow_up,'jobs':jobs,'coverage':summary,'directory':{'as_of':'2026-06-17','source':MOE}}
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     for key,default in [('legacy',HERE/'online-v2/data/workspace-v2.json'),('schools',HERE/'schools.json'),('raw',HERE/'collector-output.json'),('indexed',HERE/'indexed.json'),('out',HERE/'data-v3.json')]:ap.add_argument('--'+key,type=Path,default=default)

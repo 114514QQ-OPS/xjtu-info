@@ -1,4 +1,4 @@
-const nextEvent=x=>x.events.find(e=>e[0]>=D.date)
+const nextEvent=x=>x.deadline&&['applied','sent'].includes(status(x))?offerEvent(x):x.events.find(e=>upcomingEvent(x,e))
 const compareDay=(a,b)=>(nextEvent(a)?.[0]||'9999').localeCompare(nextEvent(b)?.[0]||'9999')||byNewest(a,b)
 function matchesJob(x,f){
  return ['jobcat','firm','subcat','city','kind'].every(k=>!f[k]||(k==='city'?x.cities.includes(f.city):k==='kind'&&f.kind==='校园'?x.kind!=='社招':x[k]===f[k]))
@@ -10,9 +10,9 @@ function agenda(){
  const projects=extraProjects().filter(x=>here||status(x))
  const rows=here&&filter.type==='project'?[...projects,...current(),...jobs,...personal()]:[...current(),...jobs,...personal(),...projects]
  const seen=new Set()
- return rows.flatMap(x=>x.events.map(event=>({...x,event,deadline:event[0]})))
+ return rows.flatMap(x=>x.events.filter(e=>here||upcomingEvent(x,e)&&(!closed(x)||status(x))&&(x.type!=='project'&&!x.deadline||e===offerEvent(x))).map(event=>({...x,event,deadline:event[0]})))
  .filter(x=>{const key=stable(x)+'|'+JSON.stringify(x.event);if(seen.has(key))return false;seen.add(key);return true})
- .filter(x=>here||(!done(x)&&diff(x.deadline)>=0&&(x.type!=='project'||x.event===offerEvent(x))))
+ .filter(x=>here||!done(x))
  .sort((a,b)=>(a.deadline+(a.event[3]||'')).localeCompare(b.deadline+(b.event[3]||'')))
 }
 const eventTime=e=>[e[3],e[4]].filter(Boolean).join('–')

@@ -51,7 +51,7 @@ function detail(x){
  ['薪酬',x.salary],['经验要求',x.need_exp?x.need_exp+' 年，详见原文':''],['发布日期',x.published_at||'来源未注明'],['投递截止',x.events.length?'':'来源未注明'],
  ['本站收录',x.first_seen==='2026-12-23'?'记录始于 2026-12-23':x.first_seen]
  ]:dir?[['参考时间',x.window],['适用年级',(x.audience||[]).join('、')],['类别',x.category]]:
- [['适用对象',x.who],['办理地点',x.where],['所需材料',x.material]]
+ [['办理状态',x.date_status||x.deadline?scheduleLabel(x):''],['适用对象',x.who],['办理地点',x.where],['所需材料',x.material]]
  let sum=x.brief||x.summary||''
  if(isJob&&(x.excerpt||!sum||x.cities?.join(' · ')===sum||x.cities?.includes(sum)))sum=''
  if(!x.brief&&sum.length>=92&&!/[。！？…]$/.test(sum))sum=sum.replace(/[^。！？]+$/,'')||sum+'…'
@@ -158,6 +158,10 @@ function importBackup(input){
    }
    if(['school','jobs','exam','contest','grad','project'].includes(v.type))item.type=v.type
    if(v.type==='personal'&&id.startsWith('my_'))item.type='personal'
+   if(isDay(v.deadline))item.deadline=v.deadline
+   if(typeof v.deadline_time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v.deadline_time))item.deadline_time=v.deadline_time
+   if(v.before_date===true)item.before_date=true
+   if(typeof v.date_status==='string')item.date_status=v.date_status
    for(const k of ['cities','audience','tags','grades','prefer'])item[k]=Array.isArray(v[k])?v[k].filter(s=>typeof s==='string'):[]
    for(const k of ['res','atts'])item[k]=Array.isArray(v[k])?v[k].filter(a=>typeof a?.url==='string'&&typeof a.name==='string'):[]
    item.events=Array.isArray(v.events)?v.events.filter(e=>Array.isArray(e)&&e.length>=3&&e.every(s=>typeof s==='string')&&/^\d{4}-\d\d-\d\d$/.test(e[0])&&Number.isFinite(Date.parse(e[0]))&&[e[3],e[4]].every(t=>!t||/^([01]\d|2[0-3]):[0-5]\d$/.test(t))):[]

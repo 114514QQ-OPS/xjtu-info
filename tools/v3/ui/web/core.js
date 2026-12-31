@@ -106,7 +106,7 @@ function loadSaved(){
 function indexData(){
 for(const s of D.schools)add(D.notices[s.code]||[],'school',s.code)
 for(const k of ['jobs',...Object.keys(categories)])add(D[k],k)
-add(D.projects,'project')
+add([...D.projects,...(D.follow_up||[])],'project')
 D.projects=D.projects.map(x=>byId.get(x.id))
 loadSaved()
 aliasKeys.clear()
@@ -126,7 +126,8 @@ for(const group of urls.values()){
 }
 indexData()
 const byNewest=(a,b)=>(b.published_at||'').localeCompare(a.published_at||'')
-const latest=()=>[...current(),...D.jobs].filter(x=>x.published_at).sort(byNewest)
+const liveJobs=()=>D.jobs.filter(x=>!closed(x))
+const latest=()=>[...current(),...liveJobs()].filter(x=>x.published_at).sort(byNewest)
 const short=d=>d?d.slice(5).replace('-','.'):'' 
 const day=d=>Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日'
 const week=d=>'周'+'日一二三四五六'[new Date(d).getUTCDay()]
@@ -137,7 +138,7 @@ function schoolName(x){return D.schools.find(s=>s.code===(x.school_code||x.sc))?
 const source=x=>x.firm||x.source||x.category||x.group
 const view=()=>!['opps','school'].includes(page)&&q.value.trim()?'find':page
 function drawSide(){
- const counts={jobs:D.jobs.length,tasks:activeTasks().length||'',saved:savedIds().length||''}
+ const counts={jobs:liveJobs().length,tasks:activeTasks().length||'',saved:savedIds().length||''}
  const brand=`<button class="brand" data-go="opps">${logo}大学生信息网</button>`
  const picker='<span class="edition">陕西高校</span>'
  const nav=['opps','school','jobs','agenda','tasks','saved'].map((k,i)=>`<button data-go="${k}" class="${view()===k?'active':''}">${icon(['compass','announce','jobs','cal','tasks','save'][i],19)}<span class="wide">${pages[k]}</span><span class="compact">${['机会','通知','岗位','日历','追踪','收藏'][i]}</span><small>${counts[k]??''}</small></button>`).join('')

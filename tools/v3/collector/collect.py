@@ -289,7 +289,7 @@ def article(tree, preliminary):
         if re.match(r'^[\s|字号作者单位教务处发布者时间日期来源：:【】·-]{0,50}\s*20[12]\d[-/.年]',after):
             date=pubdate(after)
     note = re.sub(r'(?<!\d)(?:1[3-9]\d{9}|\d{17}[Xx0-9]|\d{8,15})(?!\d)|[a-zA-Z\d._%+-]+@[a-zA-Z\d.-]+\.[a-zA-Z]{2,}', '〔见原文〕',note)
-    return short(title),note[:780],date
+    return short(title),note[:16000],date
 
 def collect(school,prev,args,hints):
     code=school['code'];site=school.get('site') or ''
@@ -362,11 +362,12 @@ def collect(school,prev,args,hints):
             published=detaildate or date
             if not published or published>(DATE+dt.timedelta(days=0)).isoformat() or published<(DATE-dt.timedelta(days=365)).isoformat():continue
             if NOISE.search(title) or STORY.search(title):continue
-            items[final]={'title':title,'url':final,'published_at':published,'source':label,'source_url':source_url,'summary':summary,'school_code':code}
+            items[final]={'title':title,'url':final,'published_at':published,'source':label,'source_url':source_url,'summary':summary[:780],'schedule_text':summary,'school_code':code}
             if url==source_url:sources.append({'name':label+'原文','url':final,'status':'ok','count':1,'type':'article'})
         except ValueError as exc:
             if str(exc) in ('HTTP 404','HTTP 410'):retired.add(url)
             else:failed_articles.add(url)
+    if retired:record['retired']=sorted(retired)
     success=any(s['status']=='ok' for s in sources)
     failed_urls={s['url'] for s in sources if s['status']!='ok'}
     retained={u:x for u,x in old.items() if (x.get('source_url') in failed_urls or u in failed_articles) and x.get('published_at','')>=(DATE-dt.timedelta(days=365)).isoformat() and u not in items}

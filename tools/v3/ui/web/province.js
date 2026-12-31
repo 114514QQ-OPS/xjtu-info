@@ -94,7 +94,7 @@ function renderNotices(root){
  const detail=stage==='ready'?(school.partial?'部分来源未更新':column?'已核对校方来源':'已读取学校公开页面'):stage==='stale'?'本次未取得新内容，展示上次快照':stage==='failed'?'本次未能读取栏目':'通知栏目待核实'
  const line='<div class="source-health"><span class="health-dot '+stage+'"></span><span>'+esc(detail)+(when?' · '+esc(when):'')+'</span>'+schoolLinks+'</div>'
  if(!items.length){
-  const emptyText=stage==='ready'?'本次未收录符合学生条件的通知。':stage==='stale'?'上次快照没有已收录的学生通知。':'此校的学生通知暂时没有可展示的记录。'
+  const emptyText=stage==='ready'?'本次未收录符合学生条件的通知。':stage==='stale'?'上次快照没有已收录的学生通知。':esc(school.source_note||'此校的学生通知暂时没有可展示的记录。')
   root.innerHTML=heading+line+'<div class="empty"><b>暂无已收录通知</b><p>'+emptyText+'</p><button class="secondary" data-pick="notice">选择其他院校</button></div>'
   return
  }

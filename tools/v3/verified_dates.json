@@ -1,0 +1,1031 @@
+{
+  "https://international.xjtu.edu.cn/info/1065/10090.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "2026-11-19",
+    "events": [
+      [
+        "2027-01-05",
+        "",
+        "此前校内申请"
+      ]
+    ],
+    "deadline": "2027-01-05",
+    "before_date": true
+  },
+  "https://jwc.xjtu.edu.cn/info/1091/10697.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "2026-12-07",
+    "events": [
+      [
+        "2027-01-08",
+        "",
+        "此前参赛报名"
+      ],
+      [
+        "2027-02-22",
+        "",
+        "此前作品申报"
+      ]
+    ],
+    "deadline": "2027-01-08",
+    "before_date": true
+  },
+  "https://gradsch.hku.hk/news_and_events/news_and_future_events/summer-research-programme-2027": {
+    "checked": "2026-12-31",
+    "school": "external",
+    "published_at": "2026-12-16",
+    "events": [
+      [
+        "2027-01-04",
+        "",
+        "开放申请",
+        "10:00"
+      ],
+      [
+        "2027-02-03",
+        "",
+        "申请截止",
+        "17:00"
+      ]
+    ],
+    "deadline": "2027-02-03",
+    "deadline_time": "17:00",
+    "opens": "2027-01-04T10:00"
+  },
+  "https://se.xjtu.edu.cn/info/1102/4079.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "2026-11-07",
+    "events": [
+      [
+        "2027-01-15",
+        "",
+        "报名及初赛交稿",
+        "18:00"
+      ]
+    ],
+    "deadline": "2027-01-15",
+    "deadline_time": "18:00"
+  },
+  "https://pec.xjtu.edu.cn/info/1117/5536.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "2026-10-02",
+    "events": [
+      [
+        "2027-01-15",
+        "",
+        "报名截止"
+      ],
+      [
+        "2027-01-31",
+        "",
+        "综述与设计提交"
+      ],
+      [
+        "2027-03-31",
+        "",
+        "缴费凭证提交"
+      ],
+      [
+        "2027-05-31",
+        "",
+        "成果材料提交"
+      ]
+    ],
+    "deadline": "2027-01-15"
+  },
+  "https://gr.xjtu.edu.cn/chizhang/zh_CN/article/510506/content/29970.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "2025-08-31",
+    "state": "contact",
+    "note": "课题组招收说明发布于 2025 年。申请前请先向课题组确认当前名额和时间要求。"
+  },
+  "https://jwc.xjtu.edu.cn/info/1172/10715.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "2026-12-16",
+    "events": [
+      [
+        "2027-03-07",
+        "",
+        "首场初赛",
+        "14:00",
+        "17:00"
+      ],
+      [
+        "2027-04-04",
+        "",
+        "第二场初赛",
+        "14:00",
+        "17:00"
+      ],
+      [
+        "2027-05-16",
+        "",
+        "第三场初赛",
+        "14:00",
+        "17:00"
+      ]
+    ],
+    "state": "event_only"
+  },
+  "https://www.summerinstitute.hku.hk/programmes/detail/su2706h": {
+    "checked": "2026-12-31",
+    "school": "external",
+    "published_at": "",
+    "events": [
+      [
+        "2027-04-10",
+        "",
+        "非本地生申请截止"
+      ]
+    ],
+    "deadline": "2027-04-10"
+  },
+  "https://gr.xjtu.edu.cn/zhengyong/zh_CN/zhym/999156/list/index.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "",
+    "state": "contact"
+  },
+  "https://gr.xjtu.edu.cn/matianyu/zh_CN/zdylm/985524/list/index.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "",
+    "state": "contact"
+  },
+  "https://faculty.xjtu.edu.cn/yangtao/zh_CN/zdylm/992206/list/index.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "",
+    "state": "contact"
+  },
+  "https://jwc.xjtu.edu.cn/info/1172/10748.htm": {
+    "checked": "2026-12-31",
+    "school": "xjtu",
+    "published_at": "2026-12-28",
+    "events": [
+      [
+        "2027-03-05",
+        "",
+        "报名截止"
+      ]
+    ],
+    "deadline": "2027-03-05",
+    "where": "组队并联系指导教师，在集创赛平台报名。"
+  },
+  "https://jiaowu.nwpu.edu.cn/info/1164/31188.htm": {
+    "checked": "2026-12-31",
+    "school": "nwpu",
+    "published_at": "2026-12-16",
+    "events": [
+      [
+        "2027-01-20",
+        "",
+        "报名注册截止"
+      ]
+    ],
+    "deadline": "2027-01-20",
+    "note": "校赛暂定在 3 月至 4 月间，作品提交时间另行通知。",
+    "where": "各参赛队在三创赛官网注册。"
+  },
+  "https://jiaowu.nwpu.edu.cn/info/1164/31168.htm": {
+    "checked": "2026-12-31",
+    "school": "nwpu",
+    "published_at": "2026-12-15",
+    "events": [
+      [
+        "2027-01-15",
+        "",
+        "此前提交申报材料"
+      ]
+    ],
+    "deadline": "2027-01-15",
+    "before_date": true,
+    "who": "西北工业大学在读本科生、硕士生、博士生，组队申报。"
+  },
+  "https://jiaowu.nwpu.edu.cn/info/1164/31138.htm": {
+    "checked": "2026-12-31",
+    "school": "nwpu",
+    "published_at": "2026-12-14",
+    "events": [
+      [
+        "2027-01-15",
+        "",
+        "此前提交报名材料"
+      ]
+    ],
+    "deadline": "2027-01-15",
+    "before_date": true,
+    "where": "按通知将报名表、可行性报告和项目信息汇总表打包发送。"
+  },
+  "https://jiaowu.nwpu.edu.cn/info/1164/31118.htm": {
+    "checked": "2026-12-31",
+    "school": "nwpu",
+    "published_at": "2026-12-11",
+    "events": [
+      [
+        "2027-01-31",
+        "",
+        "报名截止"
+      ]
+    ],
+    "deadline": "2027-01-31",
+    "who": "2027 年暑期前在校且有正式学籍的全日制本科生、留学生及研究生。"
+  },
+  "https://jiaowu.nwpu.edu.cn/info/1164/31098.htm": {
+    "checked": "2026-12-31",
+    "school": "nwpu",
+    "published_at": "2026-12-10",
+    "events": [
+      [
+        "2027-01-08",
+        "",
+        "此前提交报名表"
+      ],
+      [
+        "2027-03-25",
+        "",
+        "此前交申报书与说明书"
+      ]
+    ],
+    "deadline": "2027-01-08",
+    "before_date": true,
+    "who": "本科生、硕士生和博士生组队，按本科生组与研究生组参赛。"
+  },
+  "https://bksy.xidian.edu.cn/info/1003/37622.htm": {
+    "checked": "2026-12-31",
+    "school": "xidian",
+    "published_at": "2026-12-23",
+    "events": [
+      [
+        "2027-03-13",
+        "",
+        "报名缴费截止"
+      ],
+      [
+        "2027-04-18",
+        "",
+        "初赛",
+        "09:00",
+        "11:00"
+      ],
+      [
+        "2027-05-16",
+        "",
+        "决赛",
+        "09:00",
+        "11:00"
+      ]
+    ],
+    "deadline": "2027-03-13"
+  },
+  "https://ie.xidian.edu.cn/info/1006/6114.htm": {
+    "checked": "2026-12-31",
+    "school": "xidian",
+    "published_at": "2026-11-23",
+    "events": [
+      [
+        "2026-12-11",
+        "",
+        "校级项目申报截止"
+      ]
+    ],
+    "deadline": "2026-12-11"
+  },
+  "https://cs.xatu.edu.cn/info/13885/196550.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010702",
+    "published_at": "2026-12-21",
+    "events": [
+      [
+        "2027-03-01",
+        "",
+        "报名截止",
+        "12:00"
+      ]
+    ],
+    "deadline": "2027-03-01",
+    "deadline_time": "12:00",
+    "where": "按学院通知加入报名工作群，在线报名。"
+  },
+  "https://cs.xatu.edu.cn/info/13885/196530.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010702",
+    "published_at": "2026-12-21",
+    "events": [
+      [
+        "2027-01-15",
+        "",
+        "报名截止",
+        "12:00"
+      ]
+    ],
+    "deadline": "2027-01-15",
+    "deadline_time": "12:00",
+    "where": "按学院通知加入报名工作群，在线报名。"
+  },
+  "https://wxy.xatu.edu.cn/info/14948/4570.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010702",
+    "published_at": "2026-12-01",
+    "events": [
+      [
+        "2027-01-04",
+        "",
+        "开始报送作品"
+      ],
+      [
+        "2027-01-05",
+        "",
+        "作品报送截止"
+      ]
+    ],
+    "deadline": "2027-01-05",
+    "where": "1 月 4 日至 5 日将作品和报名材料送至教 9-107。"
+  },
+  "https://jdxy.xatu.edu.cn/info/14679/197337.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010702",
+    "published_at": "2026-12-01",
+    "events": [
+      [
+        "2026-12-23",
+        "",
+        "校赛报名截止",
+        "17:00"
+      ]
+    ],
+    "deadline": "2026-12-23",
+    "deadline_time": "17:00"
+  },
+  "https://cs.xatu.edu.cn/info/13885/196257.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010702",
+    "published_at": "2026-11-29",
+    "state": "pending",
+    "note": "报名结束时间和校赛时间待工作群另行通知。"
+  },
+  "https://ygb.xauat.edu.cn/info/1017/5240.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010703",
+    "published_at": "2026-12-28",
+    "events": [
+      [
+        "2027-01-20",
+        "",
+        "报名与准备阶段结束"
+      ],
+      [
+        "2027-02-28",
+        "",
+        "此前提交作品"
+      ]
+    ],
+    "deadline": "2027-01-20",
+    "who": "西安建筑科技大学研究生，提交要求请核对所在院系安排。"
+  },
+  "https://www.xsyu.edu.cn/info/1072/60514.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010705",
+    "published_at": "2026-12-25",
+    "state": "conflict",
+    "note": "校方原文列出的校内报送日期晚于推荐人选网上报名时间，须向国际合作部核实。"
+  },
+  "https://xfjy.chd.edu.cn/info/1019/20871.htm": {
+    "checked": "2026-12-31",
+    "school": "chd",
+    "published_at": "2026-11-20",
+    "events": [
+      [
+        "2026-11-29",
+        "",
+        "报名截止"
+      ]
+    ],
+    "deadline": "2026-11-29"
+  },
+  "https://xfjy.chd.edu.cn/info/1019/21013.htm": {
+    "checked": "2026-12-31",
+    "school": "chd",
+    "published_at": "2026-11-30",
+    "events": [
+      [
+        "2026-12-03",
+        "",
+        "报名截止",
+        "23:59"
+      ]
+    ],
+    "deadline": "2026-12-03",
+    "deadline_time": "23:59"
+  },
+  "https://xkjszx.nwafu.edu.cn/sstz/d4f7e773c3244740ab5c31b8058793e7.htm": {
+    "checked": "2026-12-31",
+    "school": "nwafu",
+    "published_at": "2026-12-17",
+    "events": [
+      [
+        "2027-01-10",
+        "",
+        "此前提交报名表"
+      ]
+    ],
+    "deadline": "2027-01-10",
+    "before_date": true,
+    "where": "自行组队并确定指导教师，将附件 3 的报名表发送至通知指定邮箱。"
+  },
+  "https://xkjszx.nwafu.edu.cn/sstz/d252f5eff0ca478eb08b1fcec9a417bb.htm": {
+    "checked": "2026-12-31",
+    "school": "nwafu",
+    "published_at": "2026-12-16",
+    "events": [
+      [
+        "2027-01-10",
+        "",
+        "此前提交报名表"
+      ]
+    ],
+    "deadline": "2027-01-10",
+    "before_date": true,
+    "where": "自行组队并确定指导教师，将附件 3 的报名表发送至通知指定邮箱。"
+  },
+  "https://jwc.snnu.edu.cn/info/1623/32814.htm": {
+    "checked": "2026-12-31",
+    "school": "snnu",
+    "published_at": "2026-12-25",
+    "events": [
+      [
+        "2027-03-15",
+        "",
+        "报名缴费截止",
+        "23:59"
+      ],
+      [
+        "2027-04-18",
+        "",
+        "初赛",
+        "09:00",
+        "11:00"
+      ],
+      [
+        "2027-05-16",
+        "",
+        "决赛",
+        "09:00",
+        "11:00"
+      ]
+    ],
+    "deadline": "2027-03-15",
+    "deadline_time": "23:59"
+  },
+  "https://www.snnu.edu.cn/info/1015/136234.htm": {
+    "checked": "2026-12-31",
+    "school": "snnu",
+    "published_at": "2026-11-20",
+    "events": [
+      [
+        "2026-12-14",
+        "",
+        "此前外方申请"
+      ]
+    ],
+    "deadline": "2026-12-14",
+    "before_date": true,
+    "note": "首轮申请采用加拿大阿尔伯塔当地时间。后续申请仅限已获录取的候选人。"
+  },
+  "https://jwc.xync.edu.cn/info/1032/26071.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010722",
+    "published_at": "2026-11-30",
+    "events": [
+      [
+        "2026-12-31",
+        "",
+        "校赛报名截止"
+      ]
+    ],
+    "deadline": "2026-12-31",
+    "note": "二级学院须汇总参赛作品，请提前向本院确认提交时间。"
+  },
+  "https://www.xaipe.edu.cn/jlxy/info/1171/4117.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010727",
+    "published_at": "2026-12-09",
+    "events": [
+      [
+        "2026-12-16",
+        "",
+        "此前学生申请"
+      ]
+    ],
+    "deadline": "2026-12-16",
+    "before_date": true
+  },
+  "https://www.xaipe.edu.cn/jlxy/info/1171/4107.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010727",
+    "published_at": "2026-12-02",
+    "events": [
+      [
+        "2026-12-07",
+        "",
+        "此前学生申请"
+      ]
+    ],
+    "deadline": "2026-12-07",
+    "before_date": true
+  },
+  "https://www.xacom.edu.cn/gjjl/2026/1116/c959a111873/page.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010728",
+    "published_at": "2026-11-16",
+    "events": [
+      [
+        "2026-11-18",
+        "",
+        "院系申报截止"
+      ]
+    ],
+    "deadline": "2026-11-18",
+    "note": "原文要求在当天下班前申报。"
+  },
+  "https://www.xawl.edu.cn/jwc/info/1116/15269.htm": {
+    "checked": "2026-12-31",
+    "school": "4161011080",
+    "published_at": "2026-12-04",
+    "events": [
+      [
+        "2026-12-11",
+        "",
+        "校内报名截止"
+      ]
+    ],
+    "deadline": "2026-12-11",
+    "note": "校方附件公布的校内报名截止时间为当日 24 时。"
+  },
+  "https://jwc.slxy.edu.cn/info/1984/8145.htm": {
+    "checked": "2026-12-31",
+    "school": "4161011396",
+    "published_at": "2026-11-27",
+    "events": [
+      [
+        "2026-12-23",
+        "",
+        "校级决赛"
+      ]
+    ],
+    "state": "closed",
+    "note": "校级选拔已结束，后续提交面向已入选的参赛者。"
+  },
+  "https://jwc.slxy.edu.cn/info/1984/8146.htm": {
+    "checked": "2026-12-31",
+    "school": "4161011396",
+    "published_at": "2026-11-17",
+    "events": [
+      [
+        "2026-12-01",
+        "",
+        "此前校内报名"
+      ],
+      [
+        "2027-02-28",
+        "",
+        "系统报名截止"
+      ]
+    ],
+    "deadline": "2026-12-01",
+    "before_date": true,
+    "note": "校内报名早于全国系统截止时间。"
+  },
+  "https://jwc.slxy.edu.cn/info/1984/8147.htm": {
+    "checked": "2026-12-31",
+    "school": "4161011396",
+    "published_at": "2026-11-17",
+    "events": [
+      [
+        "2026-12-15",
+        "",
+        "院级初赛结束"
+      ],
+      [
+        "2026-12-31",
+        "",
+        "校级复赛结束"
+      ]
+    ],
+    "state": "closed",
+    "note": "初赛已结束，后续展示面向获奖选手。"
+  },
+  "https://www.aku.edu.cn/info/1021/84845.htm": {
+    "checked": "2026-12-31",
+    "school": "4161011397",
+    "published_at": "2026-11-19",
+    "events": [
+      [
+        "2026-12-13",
+        "",
+        "院级初赛截止"
+      ],
+      [
+        "2026-12-20",
+        "",
+        "提交材料截止"
+      ]
+    ],
+    "state": "closed",
+    "note": "院级初赛与平台材料提交均已结束。"
+  },
+  "https://xiyou.edu.cn/info/2104/87542.htm": {
+    "checked": "2026-12-31",
+    "school": "4161011664",
+    "published_at": "2026-12-18",
+    "events": [
+      [
+        "2026-12-31",
+        "",
+        "此前校级预选报名"
+      ],
+      [
+        "2027-01-07",
+        "",
+        "提交策划书",
+        "08:00",
+        "12:00"
+      ],
+      [
+        "2027-01-10",
+        "",
+        "分组及确认签字",
+        "08:00",
+        "12:00"
+      ],
+      [
+        "2027-01-15",
+        "",
+        "校赛",
+        "08:00",
+        "18:00"
+      ]
+    ],
+    "deadline": "2026-12-31",
+    "before_date": true,
+    "note": "报名原文为 12 月 31 日前，后续节点面向已报名队伍。"
+  },
+  "https://xiyou.edu.cn/info/2104/87436.htm": {
+    "checked": "2026-12-31",
+    "school": "4161011664",
+    "published_at": "2026-12-04",
+    "events": [
+      [
+        "2026-12-10",
+        "",
+        "校内报名截止",
+        "12:00"
+      ]
+    ],
+    "deadline": "2026-12-10",
+    "deadline_time": "12:00"
+  },
+  "https://jwc.xijing.edu.cn/info/1105/6166.htm": {
+    "checked": "2026-12-31",
+    "school": "4161012715",
+    "published_at": "2026-11-24",
+    "events": [
+      [
+        "2026-12-16",
+        "",
+        "报名截止"
+      ]
+    ],
+    "deadline": "2026-12-16"
+  },
+  "https://jwc.xijing.edu.cn/info/1105/6165.htm": {
+    "checked": "2026-12-31",
+    "school": "4161012715",
+    "published_at": "2026-11-23",
+    "events": [
+      [
+        "2027-01-20",
+        "",
+        "此前完成官网报名"
+      ],
+      [
+        "2027-03-20",
+        "",
+        "此前提交作品"
+      ]
+    ],
+    "deadline": "2027-01-20",
+    "before_date": true,
+    "where": "先在西京学院校园门户登记，经审核后到三创赛官网报名。"
+  },
+  "https://jwc.xijing.edu.cn/info/1105/6163.htm": {
+    "checked": "2026-12-31",
+    "school": "4161012715",
+    "published_at": "2026-11-20",
+    "events": [
+      [
+        "2026-11-30",
+        "",
+        "校内报名截止",
+        "18:00"
+      ]
+    ],
+    "deadline": "2026-11-30",
+    "deadline_time": "18:00"
+  },
+  "https://jwc.xjy.edu.cn/sjjx/syjx/2132743849215328258.html": {
+    "checked": "2026-12-31",
+    "school": "4161013569",
+    "published_at": "2026-12-15",
+    "events": [
+      [
+        "2027-01-20",
+        "",
+        "报名截止"
+      ],
+      [
+        "2027-03-24",
+        "",
+        "校赛",
+        "14:00",
+        "17:00"
+      ]
+    ],
+    "deadline": "2027-01-20",
+    "where": "按学校附件在三创赛官网报名。"
+  },
+  "https://jwc.snsy.edu.cn/info/2267/19242.htm": {
+    "checked": "2026-12-31",
+    "school": "4161014390",
+    "published_at": "2026-12-25",
+    "state": "attachment",
+    "note": "具体时间列在教务处附件中，本次未能验证报名期限。"
+  },
+  "https://jwc.snsy.edu.cn/info/2267/19226.htm": {
+    "checked": "2026-12-31",
+    "school": "4161014390",
+    "published_at": "2026-12-10",
+    "state": "attachment",
+    "note": "具体时间列在教务处附件中，本次未能验证报名期限。"
+  },
+  "https://jwc.snsy.edu.cn/info/2267/19215.htm": {
+    "checked": "2026-12-31",
+    "school": "4161014390",
+    "published_at": "2026-12-04",
+    "state": "attachment",
+    "note": "具体时间列在教务处附件中，本次未能验证报名期限。"
+  },
+  "https://jwc.snsy.edu.cn/info/2267/19196.htm": {
+    "checked": "2026-12-31",
+    "school": "4161014390",
+    "published_at": "2026-11-19",
+    "state": "attachment",
+    "note": "具体时间列在教务处附件中，本次未能验证报名期限。"
+  },
+  "https://www.xaepi.edu.cn/Information/news/37362": {
+    "checked": "2026-12-31",
+    "school": "4161011826",
+    "published_at": "2026-12-28",
+    "state": "undated",
+    "note": "校方未列统一投递截止日，各岗位开放情况以招聘页为准。",
+    "who": "2027 届毕业生、2028 届实习生，专业和用人单位见校方链接。"
+  },
+  "https://tw.sxri.net/2026/1129/c2034a121811/page.htm": {
+    "checked": "2026-12-31",
+    "school": "4161013566",
+    "published_at": "2026-11-20",
+    "events": [
+      [
+        "2026-12-20",
+        "",
+        "项目培育结束"
+      ],
+      [
+        "2027-01-13",
+        "",
+        "此前学院推荐"
+      ]
+    ],
+    "state": "closed",
+    "note": "项目培育阶段已结束。1 月 13 日为学院推荐节点，请入选团队联系所在学院。"
+  },
+  "https://www.sntcc.cn/news/gonggao/202612/1970.html": {
+    "checked": "2026-12-31",
+    "school": "4161014031",
+    "published_at": "2026-12-16",
+    "events": [
+      [
+        "2026-12-18",
+        "",
+        "报名截止"
+      ]
+    ],
+    "deadline": "2026-12-18"
+  },
+  "https://www.mdit.edu.cn/info/4171/131767.htm": {
+    "checked": "2026-12-31",
+    "school": "4161013894",
+    "published_at": "2026-12-01",
+    "deadline": "2026-12-14",
+    "events": [
+      [
+        "2026-12-14",
+        "",
+        "报名截止"
+      ]
+    ]
+  },
+  "https://www.mdit.edu.cn/info/4280/131168.htm": {
+    "checked": "2026-12-31",
+    "school": "4161013894",
+    "published_at": "2026-11-17",
+    "deadline": "2026-12-04",
+    "before_date": true,
+    "events": [
+      [
+        "2026-12-04",
+        "",
+        "此前填写报名表"
+      ],
+      [
+        "2026-12-09",
+        "",
+        "竞赛"
+      ]
+    ]
+  },
+  "https://jiaowu.nwpu.edu.cn/info/1164/31288.htm": {
+    "checked": "2026-12-31",
+    "school": "nwpu",
+    "published_at": "2026-12-31",
+    "events": [
+      [
+        "2027-01-05",
+        "",
+        "第一轮正选开始",
+        "14:00"
+      ],
+      [
+        "2027-01-08",
+        "",
+        "第一轮正选截止",
+        "12:00"
+      ],
+      [
+        "2027-01-11",
+        "",
+        "第二轮正选开始",
+        "09:00"
+      ],
+      [
+        "2027-01-13",
+        "",
+        "第二轮正选截止",
+        "12:00"
+      ],
+      [
+        "2027-01-14",
+        "",
+        "第三轮正选开始",
+        "13:00"
+      ],
+      [
+        "2027-01-15",
+        "",
+        "第三轮正选截止",
+        "14:00"
+      ],
+      [
+        "2027-02-22",
+        "",
+        "补选及本研共选开始",
+        "09:00"
+      ],
+      [
+        "2027-02-24",
+        "",
+        "本研共选截止",
+        "12:00"
+      ],
+      [
+        "2027-02-26",
+        "",
+        "补选截止",
+        "12:00"
+      ]
+    ],
+    "note": "登录翱翔教务查看春季课表。第一轮正选面向主修培养方案专业课，前两轮按意愿值选课，第三轮为直选。"
+  },
+  "https://www.snnu.edu.cn/info/1015/139524.htm": {
+    "checked": "2026-12-31",
+    "school": "snnu",
+    "published_at": "2026-12-23",
+    "deadline": "2027-01-08",
+    "before_date": true,
+    "events": [
+      [
+        "2027-01-08",
+        "",
+        "此前校内学生申请"
+      ],
+      [
+        "2027-01-16",
+        "",
+        "校方所列网上报名截止",
+        "14:00"
+      ]
+    ],
+    "opportunity": "交流",
+    "who": "学生申请人请核对联合培养博士研究生、攻读博士学位等项目要求。",
+    "where": "通过陕西师范大学外事信息管理系统提交校内申请。",
+    "note": "本条列出学生渠道的时间。"
+  },
+  "http://iceo.xisu.edu.cn/info/1061/6617.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010724",
+    "published_at": "2026-12-23",
+    "deadline": "2027-01-04",
+    "deadline_time": "14:00",
+    "opportunity": "交流",
+    "events": [
+      [
+        "2027-01-04",
+        "",
+        "中方网上申请截止",
+        "14:00"
+      ],
+      [
+        "2027-01-15",
+        "",
+        "匈方系统截止（北京时间）",
+        "21:00"
+      ]
+    ],
+    "note": "两个系统都需要提交。匈方原文时间为 1 月 15 日 14 时（匈牙利时间），时间轴已折算为北京时间。",
+    "where": "国家公派留学管理信息平台和匈方网上申报系统。"
+  },
+  "http://iceo.xisu.edu.cn/info/1061/6647.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010724",
+    "published_at": "2026-12-31",
+    "state": "conflict",
+    "events": [
+      [
+        "2027-01-08",
+        "",
+        "网上申请开始",
+        "00:00"
+      ]
+    ],
+    "note": "学校正文与所附流程表分别列出 1 月 14 日及 15 日截止，请提前向国际合作与交流处核实。"
+  },
+  "http://iceo.xisu.edu.cn/info/1061/6657.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010724",
+    "published_at": "2026-12-31",
+    "state": "conflict",
+    "events": [
+      [
+        "2027-03-04",
+        "",
+        "网上申请开始",
+        "00:00"
+      ]
+    ],
+    "note": "学校正文和流程表的截止日分别为 3 月 8 日及 11 日，申请前请向国际合作与交流处核实。"
+  },
+  "http://iceo.xisu.edu.cn/info/1061/6607.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010724",
+    "published_at": "2026-12-17",
+    "deadline": "2027-01-15",
+    "deadline_time": "14:00",
+    "events": [
+      [
+        "2027-01-15",
+        "",
+        "网上报名截止",
+        "14:00"
+      ]
+    ]
+  },
+  "http://iceo.xisu.edu.cn/info/1061/6547.htm": {
+    "checked": "2026-12-31",
+    "school": "4161010724",
+    "published_at": "2026-11-02",
+    "deadline": "2026-12-08",
+    "events": [
+      [
+        "2026-12-08",
+        "",
+        "网上申请截止"
+      ]
+    ]
+  }
+}

@@ -4,7 +4,8 @@ function remaining(d){
 }
 function row(x,mode){
  const dir=!!categories[x.type],news=mode==='latest',due=mode==='agenda',full=mode==='full'
- const e=due?x.event:(x.type==='project'?offerEvent(x):nextEvent(x))||x.events.at(-1)
+ const submitted=x.deadline&&['applied','sent'].includes(status(x))
+ const e=due?x.event:(x.type==='project'?offerEvent(x):nextEvent(x))||(submitted?null:x.events.at(-1))
  const cities=x.cities||[],locationText=cities.length>4?cities.slice(0,3).join(' / ')+' 等 '+cities.length+' 城':cities.join(' / ')
  const kind=x.type==='project'?x.category:x.type==='personal'?'待办':dir?x.group:x.sc?'通知':x.kind||'招聘'
  const tone=kind==='实习'?'intern':x.type
@@ -14,7 +15,9 @@ function row(x,mode){
     dir?x.window:[schoolName(x),x.category==='其他'?'':x.category,x.published_at&&short(x.published_at)+' 发布',x.atts?.length&&x.atts.length+' 个附件'].filter(Boolean).join(' · ')
    if(x.archived)meta='已存档 · '+(meta||'')
    if(e)label=short(e[0])+(eventBefore(e)?' 前 ':' ')+(x.type==='project'?milestone(e):e[2])
-   else label=x.type==='project'?x.availability||'联系确认':dir?x.category:x.published_at?published(x.published_at)+'发布':'日期未注明'
+   else label=x.type==='project'?scheduleLabel(x):dir?x.category:x.published_at?published(x.published_at)+'发布':'日期未注明'
+   if(submitted&&!e)label='暂无后续节点'
+   else if(!dir&&x.type!=='personal'&&(closed(x)||['conflict','attachment','pending'].includes(x.date_status))&&!(status(x)&&e&&upcomingEvent(x,e)))label=scheduleLabel(x)
  }else if(due){
    heading=eventName(x)
    if(e[2]==='前办理')heading=title(x)
@@ -22,7 +25,7 @@ function row(x,mode){
    else if(e[3]&&e[2]!=='答疑')heading+=' '+e[3]
    label=e[2]==='前办理'?(diff(e[0])>0?'提前办理':'请核对原文'):remaining(e[0])
  }else label=published(x.published_at)
- const urgent=!!(e&&!news&&diff(e[0])>=0&&diff(e[0])<=3&&!done(x))
+ const urgent=!!(e&&!news&&diff(e[0])>=0&&diff(e[0])<=3&&!done(x)&&(!closed(x)||status(x))&&upcomingEvent(x,e))
  const first=due?'<time title="'+esc(e[0])+'">'+short(e[0])+(e[2]==='前办理'?'前':'')+'</time>':'<span class="kind">'+esc(kind)+'</span>'
  const ico=dir?x.type:x.type==='jobs'?'jobs':x.type==='personal'?'tasks':'doc'
  const track=status(x)?'<span class="flag">'+progressText(x)+'</span>':''
@@ -49,14 +52,15 @@ const prefKeys=['kind','city','jobcat','subcat','firm','order']
 const jobKinds={'校园':'校招与实习','校招':'校招','实习':'实习','社招':'社招','':'全部'}
 const prefText=()=>prefKeys.map(k=>k==='kind'?jobKinds[jobPref()[k]]:state.pref[k]).filter(Boolean).join(' · ')
 function recruitment(){
- let items=D.jobs.filter(x=>matchesJob(x,filter))
+ const jobs=liveJobs()
+ let items=jobs.filter(x=>matchesJob(x,filter))
  if(filter.order==='截止优先')items.sort(compareDay)
  else if(filter.order==='本站新收录')items.sort((a,b)=>b.first_seen.localeCompare(a.first_seen)||byNewest(a,b))
  else items.sort(byNewest)
  const sorted=arr=>[...new Set(arr)].filter(Boolean).sort((a,b)=>a.localeCompare(b,'zh'))
- const sub=sorted(D.jobs.filter(x=>x.jobcat===filter.jobcat).map(x=>x.subcat))
- const tools='<div class="filters jobtabs">'+tabs(jobKinds,filter.kind??'校园','kind')+'<small>'+items.length+' / '+D.jobs.length+' 个岗位</small></div>'+
- '<div class="filters jobfilters">'+dropdown('jobcat','全部方向',sorted(D.jobs.map(x=>x.jobcat)))+(sub.length?dropdown('subcat','细分方向',sub):'')+dropdown('city','所有城市',sorted(D.jobs.flatMap(x=>x.cities)))+dropdown('firm','全部企业',sorted(D.jobs.map(x=>x.firm)))+dropdown('order','最新发布',['截止优先','本站新收录'])+
+ const sub=sorted(jobs.filter(x=>x.jobcat===filter.jobcat).map(x=>x.subcat))
+ const tools='<div class="filters jobtabs">'+tabs(jobKinds,filter.kind??'校园','kind')+'<small>'+items.length+' / '+jobs.length+' 个岗位</small></div>'+
+ '<div class="filters jobfilters">'+dropdown('jobcat','全部方向',sorted(jobs.map(x=>x.jobcat)))+(sub.length?dropdown('subcat','细分方向',sub):'')+dropdown('city','所有城市',sorted(jobs.flatMap(x=>x.cities)))+dropdown('firm','全部企业',sorted(jobs.map(x=>x.firm)))+dropdown('order','最新发布',['截止优先','本站新收录'])+
  '<button class="link" data-clear>重置</button><button class="secondary" data-pref>'+icon('settings',16)+'保存偏好</button></div>'
  const note=(Object.keys(state.pref).length?'已保存 '+esc(prefText())+'　<button class="link" data-restore>应用</button>　':'')+
  '优先显示截止日，收录时间和任职要求见详情。'
@@ -91,7 +95,7 @@ function render(){
  if(v==='jobs'){root.innerHTML=recruitment();return}
  let items=[],tools='',caption='',mode='full'
  if(v==='find'){
-   items=[...current(),...D.jobs,...dirs,...extraProjects()].filter(x=>term.split(/\s+/).every(w=>x.index.includes(w)))
+   items=[...current(),...liveJobs(),...dirs,...extraProjects().filter(x=>!closed(x)||status(x))].filter(x=>term.split(/\s+/).every(w=>x.index.includes(w)))
  }else if(v==='latest'){
    items=recent().filter(x=>!filter.today||x.published_at===D.date)
    mode='latest'

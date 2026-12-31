@@ -14,7 +14,7 @@ def read(name):
     return (WEB / name).read_text(encoding='utf-8-sig')
 
 
-def build(src, target, version='3.0.0', code=4, ui=30001):
+def build(src, target, version='3.0.1', code=4, ui=30002):
     data = json.loads(src.read_bytes())
     if data.get('schema') != 3 or not data.get('schools'):
         raise ValueError('Expected a V3 workspace with schools')
@@ -50,8 +50,8 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--data', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
-    p.add_argument('--version', default='3.0.0')
+    p.add_argument('--version', default='3.0.1')
     p.add_argument('--code', type=int, default=4)
-    p.add_argument('--ui-version', type=int, default=30001)
+    p.add_argument('--ui-version', type=int, default=30002)
     args = p.parse_args()
     build(args.data, args.out, args.version, args.code, args.ui_version)

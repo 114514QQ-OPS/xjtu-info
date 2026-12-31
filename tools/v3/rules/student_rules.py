@@ -165,6 +165,13 @@ def _main_body(title: str, raw_body: str) -> str:
     return re.split(r"上一篇[:：]|下一篇[:：]|相关文章[:：]|相关推荐[:：]|相关阅读[:：]", body)[0][:4500]
 
 
+def non_student_topic(title):
+    """Exclude department project calls and retrospective stories, including cached ones."""
+    return bool(re.search(
+        r"本科生学科竞赛申报工作|宿舍专项检查及封存工作|团队获.{0,80}优秀团队|收到来信表扬|"
+        r"两位.{0,14}奖学金获得者的|^(?:我校|我院)组织.{1,40}赴.{1,20}参加.{0,8}招聘会$",
+        _clean(title, 350)))
+
 def classify_notice(title, body="", *, source="", school="") -> dict:
     """Return editorial fields only. scope is not proof of admission."""
     title = _clean(title, 350)
@@ -173,6 +180,9 @@ def classify_notice(title, body="", *, source="", school="") -> dict:
                   category="其他", opportunity=None, scope="school", school=school)
     if not title:
         result["reason"] = "缺少标题"
+        return result
+    if non_student_topic(title):
+        result["reason"] = "学院工作或活动回顾"
         return result
     student_event = MIXED_EVENT.split(title)[0]
     if ADMIN.search(title) and not (student_event != title and "大学生" in student_event

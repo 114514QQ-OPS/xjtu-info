@@ -5,7 +5,7 @@ const areas=['全部','竞赛','科研','交流','实习']
 function offerList(){
  const groups=new Map(),result=[]
  const withDate=x=>x.events.some(e=>e[0]>=D.date)
- const items=all.filter(x=>['project','jobs'].includes(x.type)&&x.opptype&&!x.archived).sort((a,b)=>Number(withDate(b))-Number(withDate(a))||byNewest(a,b))
+ const items=all.filter(x=>['project','jobs'].includes(x.type)&&x.opptype&&!x.archived&&!closed(x)).sort((a,b)=>Number(withDate(b))-Number(withDate(a))||byNewest(a,b))
  for(const x of items){
   if(!groups.has(x.opptype))groups.set(x.opptype,new Map())
   const schools=groups.get(x.opptype),code=offerSchool(x)
@@ -24,7 +24,10 @@ function offerList(){
  return result
 }
 let offers=offerList()
-function extraProjects(){return D.projects.filter(x=>offerSchool(x)===school.code||status(x)||x.id===filter.calendarProject)}
+function extraProjects(){
+ const projects=D.projects.filter(x=>offerSchool(x)===school.code||status(x)||x.id===filter.calendarProject)
+ return uniqueRecords([...projects,...tasks().filter(x=>x.type==='project'&&x.events.length)])
+}
 function validateProfile(src){
  return {grade:gradeNames.includes(src?.grade)?src.grade:'',tags:fields.filter(v=>Array.isArray(src?.tags)&&src.tags.includes(v))}
 }
@@ -40,15 +43,35 @@ function milestone(e){
  return e[2].replace(/^此前/,'').replace('报名及初赛交稿','报名交稿').replace('非本地生申请截止','非本地生截止')
 }
 function eventBefore(e){return !!e&&e[2].startsWith('此前')}
+function upcomingEvent(x,e){
+ if(e[0]!==D.date)return e[0]>D.date
+ if(eventBefore(e)||e[2]==='前办理')return false
+ if(x.deadline===e[0]&&x.before_date)return false
+ return !(e[4]||e[3])||(e[4]||e[3])>timeCN()
+}
 function offerEvent(x){
  if(done(x))return
- const candidates=x.events.filter(e=>e[0]>=D.date)
- if(status(x)==='applied'&&['opp_tt','opp_s3'].includes(x.id))return candidates.find(e=>e!==x.events[0])
+ const candidates=x.events.filter(e=>upcomingEvent(x,e))
+ if(status(x)==='applied'||status(x)==='sent'){
+  if(x.deadline)return candidates.find(e=>e[0]>x.deadline)
+  if(['opp_tt','opp_s3'].includes(x.id))return candidates.find(e=>e!==x.events[0])
+ }
  return candidates[0]
 }
 function closed(x){
+ if(x.date_status==='closed')return true
+ if(x.deadline)return x.deadline<D.date||x.deadline===D.date&&!!(x.before_date||x.deadline_time&&x.deadline_time<=timeCN())
  const last=x.events.at(-1)
- return last&&last[0]<D.date
+ return !!(x.opptype&&last&&!upcomingEvent(x,last))
+}
+function scheduleLabel(x){
+ if(closed(x))return '已截止'
+ if(x.opens&&x.opens>D.date+'T'+timeCN())return '尚未开放'
+ if(x.date_status==='conflict')return '日期待核实'
+ if(x.date_status==='attachment')return '见校方附件'
+ if(x.date_status==='pending')return '等待后续通知'
+ if(x.deadline)return x.deadline_time?'截止时间见日程':'截止日期见日程'
+ return x.availability||'未注明截止日'
 }
 function eligibility(x,grade){
  if(!grade)return {score:0,reason:''}
@@ -145,19 +168,19 @@ function guide(){
  show(topLine('陕西高校 · 机会中心')+'<h2 id="paneltitle">机会与推荐说明</h2>'+
  '<p>本期收录 '+areas.slice(1).map(k=>k+' '+offers.filter(x=>x.opptype===k).length+' 项').join('、')+'。项目来自学校公告和教师主页，实习来自企业招聘网站。未明确学历要求的岗位会标注待核对。</p>'+
  '<p>发布院校指信息来源；申请资格请按每条原文核对。近期节点按时间排列。选择兴趣后，至少匹配一项才会进入推荐，同时匹配多项的排在前面。仅选年级时，优先展示可以核实本科生条件的条目。</p>'+
- '<p>明确限制年级的条目按你选的年级筛选，优先年级与硬性要求分别处理。毕业届别不从年级推断。已完成和已过最后节点的条目仍保留在全部列表。</p>'+
+ '<p>按北京时间判断报名截止。原文要求在某日前完成时，按该日零点停止推荐。报名结束后从机会列表移除，已追踪的项目仍可查看后续节点。未注明截止日的项目请先核对原文。</p>'+
  '<p>偏好只保存在本机。项目汇自高校公开栏目和已核实的专题资料，实习随岗位数据更新。课题组和企业当前是否有名额，请查看各自的原文。</p>','preferences')
 }
 function opTime(x){
  const e=offerEvent(x)
  if(done(x))return '<span class="undated">已完成</span>'
- if(!e)return '<span class="undated" title="'+esc(x.availability||'请核对原文时间')+'">'+(closed(x)?'日期已过':contactProject(x)?esc(x.availability):'见原文')+'</span>'
+ if(!e)return '<span class="undated" title="'+esc(scheduleLabel(x))+'">'+(closed(x)?'已截止':contactProject(x)?'联系确认':x.date_status==='pending'?'待通知':x.deadline?'已提交':'未注明截止日')+'</span>'
  return '<time datetime="'+e[0]+'" title="'+e[0]+' '+esc(eventTime(e))+'">'+short(e[0])+(eventBefore(e)?' 前':'')+'</time><small>'+esc(milestone(e))+'</small>'
 }
 function offerRow(x,mine){
  const name=x.opp_title||x.title,reason=mine?recommendation(x).reason:''
  const generated=x.line&&x.line===schoolName(x)+' · '+x.opptype
- const blurb=generated?[x.published_at?short(x.published_at)+' 发布':'',x.availability||'报名状态见原文'].filter(Boolean).join(' · '):x.line||x.who||'申请条件见原文'
+ const blurb=generated?[x.published_at?short(x.published_at)+' 发布':'',scheduleLabel(x)].filter(Boolean).join(' · '):x.line||x.who||'申请条件见原文'
  const track=status(x)?'<span class="flag">'+progressText(x)+'</span>':''
  const kind=['','challenge','lab','visit','trainee'][areas.indexOf(x.opptype)]
  const label=fav(x)?'取消收藏':'收藏'
@@ -203,14 +226,14 @@ function offerDetail(x){
  state.reads[x.id]=D.date;save()
  const submitted=status(x)==='applied'
  const plan=submitted&&x.after?'<p class="op-follow"><strong>报名后</strong> '+esc(x.after)+'</p>':''
- const heading=[schoolName(x),x.category,x.source,x.published_at?x.published_at+' 发布':''].filter(Boolean).join(' · ')
- const recruitment=x.availability||'报名状态见原文'
+ const heading=[schoolName(x),x.category,x.source,x.published_at?x.published_at+' 发布':'',x.stale&&('上次核实 '+(x.verified_at||''))].filter(Boolean).join(' · ')
+ const recruitment=scheduleLabel(x)
  const timeline=x.events.length?'<section class="keydates"><div><h3>关键时间</h3><button class="link" data-ics="'+x.uid+'">'+icon('cal',15)+'加入日历</button></div>'+
  x.events.map(e=>'<div class="session"><time>'+e[0]+(eventBefore(e)?' 前':'')+'</time><span>'+esc([e[2].replace(/^此前/,''),eventTime(e)].filter(Boolean).join(' · '))+'</span></div>').join('')+'</section>':''
  const progress=contactProject(x)?trackBar(x).replace('已报名','已联系'):trackBar(x)
  const primary=x.action?ext(x.action[1],x.action[0],'primary'):''
  show(topLine(heading)+'<h2 id="paneltitle">'+esc(x.title)+'</h2>'+recommendationNote(x)+
-  '<p class="summary">'+esc(x.brief||x.summary||'')+'</p>'+timeline+plan+
+  (x.brief||x.summary?'<p class="summary">'+esc(x.brief||x.summary)+'</p>':'')+timeline+plan+
   detailsRows([['发布来源',schoolName(x)||(offerSchool(x)==='external'?'校外公开项目 · '+(x.source||'详见原文'):'')],['申请条件',x.who||x.line||'请核对原文的适用对象与报名条件。'],['申请方式',x.where],['准备材料',x.material],['招募状态',recruitment]])+
   (x.note?'<p class="hint">'+esc(x.note)+'</p>':'')+progress+
   '<div class="actions">'+primary+ext(x.url,'查看原文',primary?'secondary':'primary')+

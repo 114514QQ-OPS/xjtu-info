@@ -156,13 +156,22 @@ window.addEventListener('scroll',()=>{
  const strip=$('.op-sticky')
  if(strip)strip.classList.toggle('stuck',strip.getBoundingClientRect().top<1)
 },{passive:true})
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden||D.date===currentCN())return
+let clockMinute=timeCN()
+function refreshClock(){
+ if(document.hidden)return
  const previous=D.date
  D.date=currentCN()
+ const now=timeCN()
+ if(now===clockMinute&&previous===D.date)return
+ const changed=previous!==D.date||clockMinute>now||all.some(x=>x.events.some(e=>e[0]===D.date&&[e[3],e[4],x.deadline_time].some(t=>t&&t>clockMinute&&t<=now)))
+ clockMinute=now
+ if(!changed)return
  if(!selected&&month===previous.slice(0,7))month=D.date.slice(0,7)
+ offers=offerList()
  render()
-})
+}
+document.addEventListener('visibilitychange',refreshClock)
+setInterval(refreshClock,15000)
 $('.settings').innerHTML=icon('settings',20)
 $('#magnify').innerHTML=icon('search',19)
 const shortSearch=matchMedia('(max-width:650px)')

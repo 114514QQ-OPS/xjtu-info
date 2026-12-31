@@ -31,7 +31,7 @@ async function readPublic(file,manual){
 async function syncFeed(manual){
  try{
   const d=validateFeed(await readPublic('data/workspace-v3.json',manual))
-  if(d.date<snapshot){feedStatus='沿用较新的本机数据 '+snapshot;return}
+  if(fresher({date:snapshot,generated_at:D.generated_at},d)){feedStatus='沿用较新的本机数据 '+snapshot;return}
   const json=JSON.stringify(d)
   if(json===rawFeed){feedStatus='数据已核对 · '+snapshot;return}
   pendingFeed=json

@@ -1,6 +1,10 @@
 name: 陕西高校学生通知
 
 on:
+  workflow_run:
+    workflows: ["每日更新"]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: "20 1 * * *"
   workflow_dispatch:
@@ -25,6 +29,8 @@ jobs:
       TZ: Asia/Shanghai
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -36,7 +42,7 @@ jobs:
           python tools/v3/collector/test_collect.py
           python tools/v3/test_pipeline.py
       - name: 核验各校公开页面并生成学生通知
-        run: python tools/v3/refresh.py
+        run: python tools/v3/refresh.py ${{ github.event_name != 'workflow_dispatch' && '--if-needed' || '' }}
       - name: 汇总本次核验结果
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
@@ -46,20 +52,20 @@ jobs:
           print(f"名录 {counts['schools']} 校，读取校方资料 {counts['readable']} 校，收录学生通知 {counts['notices']} 条。")
           PY
       - name: 提交已完成的快照
-        if: github.event_name == 'schedule' || inputs.publish_snapshot
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_snapshot
         shell: bash
         run: |
           set -euo pipefail
           git add -- data/workspace-v3.json
           if git diff --cached --quiet; then exit 0; fi
           git fetch origin main
-          if ! git diff --quiet HEAD origin/main -- tools/v3 .github/workflows/shaanxi.yml; then
+          if ! git diff --quiet HEAD FETCH_HEAD -- tools/v3 .github/workflows/shaanxi.yml data/workspace-v3.json data/workspace-v2.json; then
             echo "采集程序在本轮运行期间变更，保留线上快照。"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "更新陕西高校学生通知 $(date +%F)"
-          git rebase origin/main
+          git rebase FETCH_HEAD
           git push origin HEAD:main
 

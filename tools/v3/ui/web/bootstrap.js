@@ -6,10 +6,12 @@ const originRoot=embedded?remote:new URL('./',location.href).href
 const apkUrl=originRoot+'app/xjtu-info.apk'
 const cacheKey='xjtu.feed.v3'
 const currentCN=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
+const timeCN=()=>new Date(Date.now()+28800000).toISOString().slice(11,16)
+const fresher=(a,b)=>a.date>b.date||a.date===b.date&&(a.generated_at||'')>(b.generated_at||'')
 const isDay=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))
 function validateFeed(d){
  if(d?.schema!==3||!isDay(d.date)||!Array.isArray(d.schools)||!d.schools.length||!d.notices||typeof d.notices!=='object'||!Array.isArray(d.sources))throw Error('incomplete')
- const groups=[d.exam,d.contest,d.grad,d.jobs,d.projects]
+ const groups=[d.exam,d.contest,d.grad,d.jobs,d.projects,d.follow_up||[]]
  const codes=new Set()
  for(const x of d.schools){
   if(typeof x.code!=='string'||!/^[a-zA-Z0-9_-]{1,40}$/.test(x.code)||!validID(x.code)||codes.has(x.code)||typeof x.name!=='string')throw Error('school')
@@ -30,7 +32,7 @@ function stored(k){try{return localStorage.getItem(k)}catch{return null}}
 let initial=validateFeed(@@DATA@@)
 try{
  const cached=validateFeed(JSON.parse(stored(cacheKey)))
- if(cached.date>=initial.date)initial=cached
+ if(fresher(cached,initial))initial=cached
 }catch{}
 let rawFeed=JSON.stringify(initial),snapshot=initial.date,D=initial
 D.date=currentCN()
