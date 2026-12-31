@@ -1,6 +1,7 @@
 """Discover and fetch public links within each university's verified web domain."""
 import argparse
 import concurrent.futures
+from collections import Counter
 from contextlib import contextmanager
 import datetime as dt
 import hashlib
@@ -8,6 +9,7 @@ import json
 import os
 import re
 import ssl
+import socket
 import sys
 import tempfile
 import time
@@ -109,6 +111,12 @@ def pubdate(s):
         except ValueError:return ''
     return ''
 
+def current_cache(saved,fresh):
+    if not saved or not isinstance(saved.get('time'),(int,float)):return False
+    if not 0<=time.time()-saved['time']<fresh:return False
+    recorded=dt.datetime.fromtimestamp(saved['time'],dt.timezone(dt.timedelta(hours=8)))
+    return recorded.date().isoformat()==NOW()[:10]
+
 def links(tree,base,allowed):
     output={}
     for a in tree.xpath('//a[@href]'):
@@ -126,11 +134,32 @@ def links(tree,base,allowed):
         if url not in output or len(item[0])>len(output[url][0]):output[url]=item
     return list(output.values())
 
+def failure_kind(exc):
+    """Use bounded reason codes. Never log server text, query strings or identifiers from a page."""
+    if isinstance(exc,urllib.error.HTTPError):
+        return 'HTTP '+str(exc.code)
+    reason=getattr(exc,'reason',exc)
+    if isinstance(reason,TimeoutError):return '响应超时'
+    if isinstance(reason,socket.gaierror):return '域名解析失败'
+    if isinstance(reason,ssl.SSLCertVerificationError):return '证书校验失败'
+    if isinstance(reason,ssl.SSLError):return 'TLS 连接失败'
+    if isinstance(reason,ConnectionResetError):return '连接重置'
+    if isinstance(reason,ConnectionRefusedError):return '连接被拒绝'
+    if isinstance(reason,OSError):return '网络连接失败'
+    return '请求异常'
+
+def public_reason(error):
+    s=str(error)
+    if re.fullmatch(r'[\u4e00-\u9fff A-Z，]{1,32}(?:\d{3})?',s):return s
+    return '页面解析异常'
+
 class Reader:
     def __init__(self,school,allowed,cache,fresh):
         self.allowed=allowed
         self.open=uri.build_opener(SchoolRedirect(allowed))
         self.policies={}
+        self.policy_errors={}
+        self.retries=0
         self.last={}
         self.delays={}
         self.cache=cache
@@ -138,6 +167,14 @@ class Reader:
         self.school=school
         self.memory={}
     def fetch(self,url,maxbytes=1800000):
+        try:return self._fetch(url,maxbytes)
+        except OSError as e:
+            transient=failure_kind(e) in {'响应超时','连接重置','网络连接失败','域名解析失败','HTTP 502','HTTP 503','HTTP 504'}
+            if not transient or self.retries>=2 or (getattr(e,'headers',None) and e.headers.get('Retry-After')):raise
+            self.retries+=1
+            time.sleep(1.5)
+            return self._fetch(url,maxbytes)
+    def _fetch(self,url,maxbytes):
         host=up.urlsplit(url).netloc
         since=time.monotonic()-self.last.get(host,0)
         delay=self.delays.get(host,0.3)
@@ -178,8 +215,12 @@ class Reader:
                 delay=max(policy.crawl_delay(UA) or 0,rate.seconds/rate.requests if rate and rate.requests>0 else 0,0.3)
                 if delay<=12:self.delays[p.netloc]=delay
                 else:self.policies[origin]=False
-            except urllib.error.HTTPError as e:self.policies[origin]=400<=e.code<500 and e.code not in (401,403,429)
-            except (OSError,ValueError):self.policies[origin]=False
+            except urllib.error.HTTPError as e:
+                self.policies[origin]=400<=e.code<500 and e.code not in (401,403,429)
+                if not self.policies[origin]:self.policy_errors[origin]='规则页'+failure_kind(e)
+            except (OSError,ValueError) as e:
+                self.policies[origin]=False
+                self.policy_errors[origin]='规则页'+(failure_kind(e) if isinstance(e,OSError) else public_reason(e))
         v=self.policies[origin]
         return v if isinstance(v,bool) else v.can_fetch(UA,url)
     def page(self,url):
@@ -187,10 +228,12 @@ class Reader:
         cache=self.cache/(hashlib.sha256(url.encode()).hexdigest()+'.json')
         try:
             saved=read_json(cache,{})
-            if saved and time.time()-saved['time']<self.fresh and re.search(r'<(?:!doctype|html|head|meta|title|div|body|script|a\s)',saved.get('text','')[:10000],re.I):
+            if current_cache(saved,self.fresh) and re.search(r'<(?:!doctype|html|head|meta|title|div|body|script|a\s)',saved.get('text','')[:10000],re.I):
                 tree=html.fromstring(saved['text'],base_url=saved['url']);pair=(tree,saved['url'])
             else:
-                if not self.allowed_path(url):raise ValueError('站点限制采集')
+                if not self.allowed_path(url):
+                    p=up.urlsplit(url)
+                    raise ValueError(self.policy_errors.get(p.scheme+'://'+p.netloc,'站点限制采集'))
                 text,final=self.fetch(url)
                 if re.search(r'请输入验证码|完成安全验证|教务管理系统登录|正在进行浏览器环境检查',text[:8000]) and len(text)<18000:raise ValueError('登录或验证页面')
                 tree=html.fromstring(text,base_url=final)
@@ -200,12 +243,8 @@ class Reader:
             self.memory[url]=pair
             return pair
         except Exception as e:
-            if isinstance(e,urllib.error.HTTPError):msg='HTTP '+str(e.code)
-            elif isinstance(e,ValueError):msg=str(e)[:52]
-            elif isinstance(e,TimeoutError) or isinstance(getattr(e,'reason',None),TimeoutError):msg='响应超时'
-            elif isinstance(getattr(e,'reason',None),ssl.SSLError):msg='TLS 连接失败'
-            elif isinstance(e,urllib.error.URLError):msg='网络连接失败'
-            else:msg=type(e).__name__
+            if isinstance(e,ValueError):msg=public_reason(e)
+            else:msg=failure_kind(e)
             raise ValueError(msg) from None
 
 def seed_score(label,url):
@@ -297,9 +336,11 @@ def collect(school,prev,args,hints):
     allowed-=BLOCKED
     sources=[];items={};checked=NOW()
     old={n['url']:n for n in prev.get('items',[]) if n.get('url')}
-    record={'name':school['name'],'status':'unavailable','checkedAt':checked,'sources':sources,'items':[]}
+    diagnostics={'pages':0,'candidate_count':0,'articles':0,'retries':0,'failures':Counter()}
+    record={'name':school['name'],'status':'unavailable','checkedAt':checked,'sources':sources,'items':[],'diagnostics':diagnostics}
     if not allowed or not safe_link(site,site,allowed):
         record['error']='待核实官网'
+        diagnostics['failures']['待核实官网']+=1
         return record
     reader=Reader(school,allowed,args.cache,args.fresh_hours*3600)
     hint=hints.get(code,{})
@@ -307,10 +348,13 @@ def collect(school,prev,args,hints):
     seeds=[(140,a['name'],a['url'],0) for a in hint.get('sources',[]) if safe_link(a['url'],site,allowed)]
     # Retain discovered sections that actually produced verified article links on the previous run.
     previous_sections={article.get('source_url') for article in old.values() if article.get('url')!=article.get('source_url')}
-    for prior in prev.get('sources',[]):
+    prior_sources=list(prev.get('sources',[]))
+    prior_sources.extend({'url':r.get('source_url',''),'name':r.get('source','校方通知公告'),'status':'ok'} for r in old.values())
+    for prior in prior_sources:
         url=prior.get('url','')
-        if prior.get('status')!='ok' or url not in previous_sections or url==site or not safe_link(url,site,allowed):continue
-        if '/info/' in up.urlsplit(url).path:continue
+        if not url or prior.get('status')!='ok' or url not in previous_sections or url==site or not safe_link(url,site,allowed):continue
+        if '/info/' in up.urlsplit(url).path or url in old:continue
+        if any(seed[2]==url and seed[0]>=150 for seed in seeds):continue
         seeds.append((150,prior.get('name') or '校方通知公告',url,0))
     seeds.append((155,'学校官网',site,0));visited=set();pages=0;cands={}
     while seeds and pages<args.pages:
@@ -333,6 +377,7 @@ def collect(school,prev,args,hints):
             if not tree.xpath('//a[@href]'):raise ValueError('网页未提供公开链接')
             source['url']=actual
             source['status']='ok'
+            diagnostics['pages']+=1
             cand=candidates(tree,actual,allowed);source['count']=len(cand)
             for score,date,titlec,link in cand:
                 entry=(score,date,titlec,link,lab,actual)
@@ -342,13 +387,17 @@ def collect(school,prev,args,hints):
                 for priority,label,l,d in subs:
                     if priority and l not in visited and all(q[2]!=l for q in seeds):
                         seeds.append((priority-min(12,depth*3),label,l,d))
-        except ValueError as e:source['error']=str(e)[:68]
+        except ValueError as e:
+            source['error']=public_reason(e)
+            diagnostics['failures'][source['error']]+=1
+    diagnostics['listed']=len(cands)
     for direct in hint.get('direct',[]):
         url=safe_link(direct.get('url',''),site,allowed)
         if not url or url in cands:continue
         t=direct.get('title','')
         if 7<=len(t)<=130 and CAND.search(t) and not NOISE.search(t):
             cands[url]=(6,'',t,url,direct.get('source','校方公告原文'),url)
+    diagnostics['candidate_count']=len(cands)
     read=0
     failed_articles=set()
     retired=set()
@@ -357,16 +406,24 @@ def collect(school,prev,args,hints):
         try:
             content,final=reader.page(url);parsed=article(content,t)
             read+=1
-            if not parsed:continue
+            if not parsed:
+                diagnostics['failures']['正文与标题不符']+=1
+                continue
             title,summary,detaildate=parsed
             published=detaildate or date
-            if not published or published>(DATE+dt.timedelta(days=0)).isoformat() or published<(DATE-dt.timedelta(days=365)).isoformat():continue
+            if not published or published>DATE.isoformat() or published<(DATE-dt.timedelta(days=365)).isoformat():
+                diagnostics['failures']['缺少发布日期或超出范围']+=1
+                continue
             if NOISE.search(title) or STORY.search(title):continue
             items[final]={'title':title,'url':final,'published_at':published,'source':label,'source_url':source_url,'summary':summary[:780],'schedule_text':summary,'school_code':code}
+            items[final]['verified_at']=checked[:10]
             if url==source_url:sources.append({'name':label+'原文','url':final,'status':'ok','count':1,'type':'article'})
         except ValueError as exc:
+            diagnostics['failures'][public_reason(exc)]+=1
             if str(exc) in ('HTTP 404','HTTP 410'):retired.add(url)
             else:failed_articles.add(url)
+    diagnostics['articles']=len(items)
+    diagnostics['retries']=reader.retries
     if retired:record['retired']=sorted(retired)
     success=any(s['status']=='ok' for s in sources)
     failed_urls={s['url'] for s in sources if s['status']!='ok'}
@@ -387,9 +444,9 @@ def collect(school,prev,args,hints):
         key=re.sub(r'\s+','',unicodedata.normalize('NFKC',item['title']))
         if key not in dedup:dedup[key]=item
     record['items']=sorted(dedup.values(),key=lambda i:i['published_at'],reverse=True)
-    record['status']='ok' if success else 'unavailable'
+    record['status']='ok' if success or items else 'unavailable'
     if items:record['lastSuccessAt']=checked
-    if not success:record['error']='官方渠道暂不可读'
+    if not success and not items:record['error']='官方渠道暂不可读'
     return record
 
 def main():
@@ -413,9 +470,10 @@ def run(args):
             s=fut[task];code=s['code']
             try: row=task.result()
             except Exception as e:
-                row=dict(old.get(code,{'name':s['name'],'items':[],'sources':[]}));row.update(status='stale' if row['items'] else 'unavailable',checkedAt=NOW(),error='采集异常 '+type(e).__name__)
+                row=dict(old.get(code,{'name':s['name'],'items':[],'sources':[]}));row.update(status='stale' if row['items'] else 'unavailable',checkedAt=NOW(),error='采集异常 '+type(e).__name__,diagnostics={'failures':{'采集异常':1}})
             output['schools'][code]=row
             atomic(args.out,output)
             print(code,s['name'],row['status'],len(row['items']),flush=True)
+            print('CAMPUS_CHECK '+json.dumps({'code':code,'status':row['status'],**row['diagnostics']},ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
 

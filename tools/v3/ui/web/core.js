@@ -127,7 +127,7 @@ for(const group of urls.values()){
 indexData()
 const byNewest=(a,b)=>(b.published_at||'').localeCompare(a.published_at||'')
 const liveJobs=()=>D.jobs.filter(x=>!closed(x))
-const latest=()=>[...current(),...liveJobs()].filter(x=>x.published_at).sort(byNewest)
+const latest=()=>[...current(),...liveJobs()].filter(x=>x.published_at&&!retained(x)).sort(byNewest)
 const short=d=>d?d.slice(5).replace('-','.'):'' 
 const day=d=>Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日'
 const week=d=>'周'+'日一二三四五六'[new Date(d).getUTCDay()]
@@ -144,7 +144,7 @@ function drawSide(){
  const nav=['opps','school','jobs','agenda','tasks','saved'].map((k,i)=>`<button data-go="${k}" class="${view()===k?'active':''}">${icon(['compass','announce','jobs','cal','tasks','save'][i],19)}<span class="wide">${pages[k]}</span><span class="compact">${['机会','通知','岗位','日历','追踪','收藏'][i]}</span><small>${counts[k]??''}</small></button>`).join('')
  const entry=Object.entries(categories).map(([k,n])=>`<button data-book="${k}" class="${view()==='links'&&filter.type===k?'active':''}">${icon(k,19)}${n}</button>`).join('')
  $('#side').innerHTML=`<div class="identity">${brand}${picker}</div><nav>${nav}</nav><div class="resources"><button class="section-link" data-go="links">常用入口 ${icon('right',14)}</button>${entry}</div>`
- $('.stamp').innerHTML=icon('clock',15)+'更新 '+snapshot.replaceAll('-','.')+(!embedded?'<a class="link apk" href="app/xjtu-info.apk" download>安卓版</a>':'')
+ $('.stamp').innerHTML=icon('clock',15)+'数据 '+snapshot.replaceAll('-','.')+(!embedded?'<a class="link apk" href="app/xjtu-info.apk" download>安卓版</a>':'')
 }
 const bar=(title,go,label,extra='')=>`<div class="bar"><h2>${icon(go==='agenda'?'cal':'inbox',21)}${title}</h2>${extra}<button class="link" data-go="${go}">${label}${icon('right',16)}</button></div>`
 function tabs(map,v,key){return '<div class="tabs">'+Object.entries(map).map(([k,n])=>`<button class="${k===v?'on':''}" aria-pressed="${k===v}" data-tab="${key}" data-val="${k}">${n}</button>`).join('')+'</div>'}

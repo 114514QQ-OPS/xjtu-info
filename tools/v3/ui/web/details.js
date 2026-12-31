@@ -58,7 +58,7 @@ function detail(x){
  const attachments=[...(x.atts||[]),...(x.res||[])]
  const links=attachments.map(a=>ext(a.url,a.name||'查看资料')).join('')+(x.site_url&&x.site_url!==x.url?ext(x.site_url,'官方网站'):'')
  const download=x.action?ext(x.action[1],x.action[0],'primary'):''
- show(topLine([schoolName(x),source(x),!isJob&&x.published_at&&x.published_at+' 发布',x.stale&&('上次核实'+(x.verified_at?' '+x.verified_at:''))].filter(Boolean).join(' · '))+
+ show(topLine([schoolName(x),verificationText(x),source(x),!isJob&&x.published_at&&x.published_at+' 发布'].filter(Boolean).join(' · '))+
  '<h2 id="paneltitle">'+esc(x.title)+'</h2>'+
  (x.opptype?recommendationNote(x):'')+
  (x.archived?'<p class="notice">本机存档，当前数据中已找不到此条目。请检查原文是否仍有效。</p>':'')+
@@ -83,7 +83,7 @@ function settings(){
  '<section><h3>岗位偏好</h3><p>'+esc(prefText())+'</p><button class="link" data-go="jobs">调整筛选 '+icon('right',14)+'</button>　<button class="link" data-default>恢复默认</button></section>'+
  '<section><h3>本机记录</h3><p>已收藏 '+savedIds().length+' 条，追踪 '+tasks().length+' 项。换设备或清除数据前请先备份。导入时会合并收藏和追踪，同一事项保留本机进度，筛选偏好采用备份设置。</p>'+
  '<div class="exports"><button class="secondary" data-export>导出备份</button><button class="secondary" data-import>导入备份</button><button class="link" data-history>清空搜索记录</button></div></section>'+
- '<section><h3>日历与离线阅读</h3><p>'+esc(school.name)+' · '+snapshot+' 更新。订阅包含学校事项和各校共享岗位。订阅按原始数据生成，本机导出采用核对后的时间，含个人待办，请妥善保管。</p>'+
+ '<section><h3>日历与离线阅读</h3><p>'+esc(school.name)+' · '+esc(sourceLabel(school))+'。订阅包含学校事项和各校共享岗位。订阅按原始数据生成，本机导出采用核对后的时间，含个人待办，请妥善保管。</p>'+
  '<div class="exports">'+(['xjtu','xidian','nwu','nwpu','chd'].includes(school.code)?'<button class="link" data-subscribe>复制订阅地址</button>':'')+'<button class="link" data-ics="all">导出全部日程</button>'+(@@PWA@@&&!embedded?'<a class="link" download="大学生信息网-V3离线版.html" href="index.html">下载离线版</a>':'')+'</div></section>'+
  '<details><summary>各校通知与来源统计</summary>'+stats+'<h3>西交及共享来源</h3>'+sources+'</details>','preferences')
 }

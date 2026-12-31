@@ -5,8 +5,87 @@ from compose import RULE_REVISION, TZ, build, verified_deadline
 from refresh import prior_state, retain_details, up_to_date
 from schedules import VERIFIED, annotate, expired, infer_application, review
 from student_rules import classify_notice
+from freshness import evidence, legacy_evidence, validate
+import json
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
+import refresh
 
 class SnapshotTests(unittest.TestCase):
+    def test_failed_run_leaves_the_last_file_byte_identical(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            dest=folder/'data/workspace-v3.json'
+            legacy={'date':'2026-12-31','schools':[{'name':'甲','code':'a'}],'notices':{'a':[]},'projects':[],'jobs':[]}
+            refresh.save(folder/'data/workspace-v2.json',legacy)
+            refresh.save(dest,dict(legacy,schema=3))
+            expected=dest.read_bytes()
+            source=folder/'raw.json'
+            refresh.save(folder/'schools.json',legacy['schools'])
+            refresh.save(folder/'reviewed.json',{})
+            for records in [{},{'a':{'status':'stale','items':[]}},{'a':{'status':'ok','items':[]}},
+                            {'a':{'status':'ok','items':[{'url':'https://u.example.edu/x','title':'校报'}]}}]:
+                refresh.save(source,{'schools':records})
+                with patch.object(refresh,'HERE',folder),self.assertRaises(ValueError):
+                    refresh.refresh(folder,source)
+                self.assertEqual(dest.read_bytes(),expected)
+
+    def test_column_success_cannot_refresh_yesterday(self):
+        base={'date':'2026-12-31','schools':[],'notices':{},'projects':[],'jobs':[]}
+        school=[{'code':'u','name':'测试大学','site':'https://test.example.edu/'}]
+        item={'title':'大学生数学竞赛报名通知','source':'教务处','url':'https://test.example.edu/1','published_at':'2026-12-22','summary':'在校学生报名，报名截止2027年2月1日。','verified_at':'2026-12-30',
+              'reviewed':{'keep':True,'category':'科技竞赛','opportunity':'竞赛','scope':'school','reason':'报名'}}
+        raw={'schools':{'u':{'checkedAt':'2026-12-31','status':'ok','items':[]}}}
+        indexed={'u':{'items':[item]}}
+        feed=build(base,school,raw,indexed,date(2026,12,31))
+        validate(feed)
+        self.assertEqual(feed['coverage']['readable'],1)
+        self.assertEqual(feed['coverage']['verified_schools'],0)
+        self.assertEqual(feed['schools'][0]['source_status'],'stale')
+        self.assertEqual(feed['schools'][0]['fetched'],'2026-12-30')
+        self.assertTrue(feed['projects'][0]['stale'])
+        self.assertFalse(feed['notices']['u'][0]['is_new'])
+        raw['schools']['u']['items']=[dict(item,verified_at='2026-12-31',url='https://test.example.edu/2',title='大学生物理竞赛报名通知')]
+        mixed=build(base,school,raw,indexed,date(2026,12,31))
+        validate(mixed)
+        self.assertEqual(mixed['coverage']['mixed_schools'],1)
+        self.assertEqual(mixed['coverage']['cached_notices'],1)
+        self.assertEqual(mixed['coverage']['verified_notices'],1)
+        self.assertTrue(mixed['schools'][0]['partial'])
+        cached=prior_state(mixed)
+        campus=cached['schools']['u']
+        campus.update(status='ok',checkedAt='2027-01-01',lastSuccessAt='2027-01-01')
+        tomorrow=build(base,school,cached,indexed,date(2027,1,1))
+        validate(tomorrow)
+        self.assertEqual(tomorrow['coverage']['cached_notices'],2)
+        self.assertEqual(tomorrow['schools'][0]['fetched'],'2026-12-31')
+        self.assertFalse(any(n.get('is_new') for n in tomorrow['notices']['u']))
+
+    def test_newer_input_and_same_url(self):
+        day='2026-12-31'
+        item={'url':'https://u.example.edu/news/1','title':'大学生数学竞赛报名通知','published_at':'2026-12-25',
+              'source':'教务处','summary':'在校学生可报名。报名截止2027年1月15日。','is_new':True}
+        school={'code':'u','name':'测试大学','ok':True,'fetched':day}
+        base={'date':day,'schools':[school],'notices':{'u':[dict(item,id='notice1',events=[])]},'projects':[],'jobs':[]}
+        with tempfile.TemporaryDirectory() as td:
+            raw=Path(td)/'data/u/raw.json'
+            raw.parent.mkdir(parents=True)
+            raw.write_text(json.dumps({'items':[item],'fetched_at':'2026-12-30'}),encoding='utf8')
+            legacy_evidence(Path(td),base)
+        old=base['notices']['u'][0]
+        self.assertEqual(evidence(old,'legacy',school,{},day),('2026-12-30',False))
+        current={'schools':{'u':{'checkedAt':day,'status':'ok','items':[dict(item,id='notice1')]}}}
+        f=build(base,[{'code':'u','name':'测试大学'}],current,{},date.fromisoformat(day))
+        validate(f)
+        self.assertEqual(len(f['notices']['u']),1)
+        self.assertEqual(f['notices']['u'][0]['verified_at'],day)
+        self.assertFalse(f['notices']['u'][0].get('stale'))
+        self.assertFalse(evidence({'stale':True},'campus',school,current['schools']['u'],day)[1])
+        self.assertFalse(evidence({'verified_at':'2027-01-01'},'reviewed',school,{},day)[1])
+        self.assertFalse(evidence({'stale':True,'verified_at':day},'campus',school,current['schools']['u'],day)[1])
+        self.assertFalse(evidence({},'campus',school,{'status':'ok','checkedAt':'2026-12-30'},day)[1])
+
     def test_only_explicit_application_dates(self):
         for body,expected in [
             ('报名截止日期为2026年12月31日。','2026-12-31'),
@@ -69,6 +148,8 @@ class SnapshotTests(unittest.TestCase):
         legacy={'date':day}
         previous={'date':day,'legacy_date':day,'coverage':{'notices':1},'rules_revision':RULE_REVISION}
         self.assertTrue(up_to_date(previous,legacy,day))
+        self.assertFalse(up_to_date(dict(previous,input_revision='v1'),dict(legacy,_revision='v2'),day))
+        self.assertTrue(up_to_date(dict(previous,input_revision='v2'),dict(legacy,_revision='v2'),day))
         for delta in [{'date':'2026-12-31'},{'legacy_date':'2026-12-31'},{'coverage':{}},{'rules_revision':'stale'}]:
             self.assertFalse(up_to_date({**previous,**delta},legacy,day))
 

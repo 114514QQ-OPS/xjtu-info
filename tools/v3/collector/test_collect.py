@@ -1,5 +1,7 @@
 """Network-independent checks for publication dates, article identity and link boundaries."""
 import unittest
+import ssl
+import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -11,6 +13,53 @@ BASE='https://jwc.example.edu.cn/tzgg/'
 ALLOWED={'example.edu.cn'}
 
 class CollectorTests(unittest.TestCase):
+    def test_cache_must_not_cross_midnight(self):
+        midday=crawler.dt.datetime.fromisoformat('2026-12-31T23:59:00+08:00').timestamp()
+        with patch.object(crawler.time,'time',return_value=midday+120),patch.object(crawler,'NOW',return_value='2027-01-01T00:01:00+08:00'):
+            self.assertFalse(crawler.current_cache({'time':midday},8*3600))
+            self.assertTrue(crawler.current_cache({'time':midday+100},8*3600))
+            self.assertFalse(crawler.current_cache({'time':midday+125},8*3600))
+
+    def test_bounded_retry(self):
+        reader=crawler.Reader({},ALLOWED,Path('.'),0)
+        with patch.object(reader,'_fetch',side_effect=[TimeoutError(),('text',BASE)]),patch.object(crawler.time,'sleep'):
+            self.assertEqual(reader.fetch(BASE),('text',BASE))
+            self.assertEqual(reader.retries,1)
+        for code in [401,403,404,410,429,503]:
+            exc=urllib.error.HTTPError(BASE,code,'response',{'Retry-After':'60'} if code==503 else {},None)
+            with patch.object(reader,'_fetch',side_effect=exc) as fetch:
+                with self.assertRaises(urllib.error.HTTPError):reader.fetch(BASE)
+                self.assertEqual(fetch.call_count,1)
+        with patch.object(reader,'_fetch',side_effect=TimeoutError()) as fetch,patch.object(crawler.time,'sleep'):
+            with self.assertRaises(TimeoutError):reader.fetch(BASE)
+            with self.assertRaises(TimeoutError):reader.fetch(BASE)
+            self.assertEqual(fetch.call_count,3)
+
+    def test_rules_unreachable_vs_denied(self):
+        for issue,expected in [(TimeoutError(),'规则页响应超时'),(ssl.SSLCertVerificationError(),'规则页证书校验失败')]:
+            reader=crawler.Reader({},ALLOWED,Path('.'),0)
+            with patch.object(reader,'fetch',side_effect=issue) as call:
+                with self.assertRaisesRegex(ValueError,expected):reader.page(BASE)
+                self.assertEqual(call.call_count,1)
+        reader=crawler.Reader({},ALLOWED,Path('.'),0)
+        with patch.object(reader,'fetch',return_value=('User-agent: *\nDisallow: /',BASE)) as call:
+            with self.assertRaisesRegex(ValueError,'站点限制采集'):reader.page(BASE)
+            self.assertEqual(call.call_count,1)
+
+    def test_known_official_section_used_when_home_fails(self):
+        page_url=BASE+'list.htm'
+        old={'url':BASE+'previous.htm','source_url':page_url,'title':'关于选课安排的通知','source':'教务处','published_at':DATE.isoformat()}
+        tried=[]
+        def page(url):
+            tried.append(url)
+            raise ValueError('响应超时')
+        cfg=SimpleNamespace(cache=Path('.'),fresh_hours=0,pages=2,articles=2)
+        with patch.object(crawler.Reader,'page',side_effect=page):
+            record=crawler.collect({'code':'a','name':'测试大学','site':BASE},{'items':[old]},cfg,{})
+        self.assertEqual(tried,[BASE,page_url])
+        self.assertEqual(record['diagnostics']['failures'],{'响应超时':2})
+        self.assertEqual(record['status'],'stale')
+
     def test_school_links(self):
         self.assertEqual(safe_link('../info/1/21.htm',BASE,ALLOWED),'https://jwc.example.edu.cn/info/1/21.htm')
         for url in ['https://example.edu.cn.external.org/a','https://example.edu.cn@outside.org/', 'file:///a','javascript:alert(1)','/login/index','/attachment.pdf']:

@@ -45,7 +45,7 @@ if(nativeApp&&!load('xjtu.workspace.v1',{}).migrated){
 }
 const buildInfo=nativeApp&&navigator.userAgent.match(/CampusAndroid\/([\d.]+)\/(\d+)/)
 const appVersion=buildInfo?.[1]||'@@VERSION@@',appCode=Number(buildInfo?.[2])||@@CODE@@,uiVersion=@@UI@@
-let feedStatus='数据截至 '+snapshot,appStatus='',pendingFeed=null,busy=false,checkedAt=0
+let feedStatus='数据版本 '+snapshot,appStatus='',pendingFeed=null,busy=false,checkedAt=0
 let androidUpdate=false,uiReady=false
 function updateSummary(){
  return [nativeApp?'安卓 '+appVersion:standalone?'离线版 '+appVersion:'网页版 '+appVersion,feedStatus,appStatus].filter(Boolean).join(' · ')

@@ -180,7 +180,8 @@ function opTime(x){
 function offerRow(x,mine){
  const name=x.opp_title||x.title,reason=mine?recommendation(x).reason:''
  const generated=x.line&&x.line===schoolName(x)+' · '+x.opptype
- const blurb=generated?[x.published_at?short(x.published_at)+' 发布':'',scheduleLabel(x)].filter(Boolean).join(' · '):x.line||x.who||'申请条件见原文'
+ const summary=generated?[x.published_at?short(x.published_at)+' 发布':'',scheduleLabel(x)].filter(Boolean).join(' · '):x.line||x.who||'申请条件见原文'
+ const blurb=(retained(x)?'上次资料 · ':'')+summary
  const track=status(x)?'<span class="flag">'+progressText(x)+'</span>':''
  const kind=['','challenge','lab','visit','trainee'][areas.indexOf(x.opptype)]
  const label=fav(x)?'取消收藏':'收藏'
@@ -220,13 +221,13 @@ function renderOffers(root){
  '<div class="empty"><b>暂无符合条件的机会</b><p>可以换个关键词或调整年级与兴趣。</p><button class="secondary" data-op-action="clear">查看全部机会</button></div>'
  root.innerHTML='<div class="op-sticky">'+controls+strip+'</div>'+note+table
  $('#planner').innerHTML=prefEditor()+nextMoments(items)
- $('footer').innerHTML='数据截至 '+snapshot+'　<button class="link" data-op-action="guide">来源与推荐规则</button>'
+ $('footer').innerHTML='数据版本 '+snapshot+'　<button class="link" data-op-action="guide">来源与推荐规则</button>'
 }
 function offerDetail(x){
  state.reads[x.id]=D.date;save()
  const submitted=status(x)==='applied'
  const plan=submitted&&x.after?'<p class="op-follow"><strong>报名后</strong> '+esc(x.after)+'</p>':''
- const heading=[schoolName(x),x.category,x.source,x.published_at?x.published_at+' 发布':'',x.stale&&('上次核实 '+(x.verified_at||''))].filter(Boolean).join(' · ')
+ const heading=[schoolName(x),verificationText(x),x.category,x.source,x.published_at?x.published_at+' 发布':''].filter(Boolean).join(' · ')
  const recruitment=scheduleLabel(x)
  const timeline=x.events.length?'<section class="keydates"><div><h3>关键时间</h3><button class="link" data-ics="'+x.uid+'">'+icon('cal',15)+'加入日历</button></div>'+
  x.events.map(e=>'<div class="session"><time>'+e[0]+(eventBefore(e)?' 前':'')+'</time><span>'+esc([e[2].replace(/^此前/,''),eventTime(e)].filter(Boolean).join(' · '))+'</span></div>').join('')+'</section>':''

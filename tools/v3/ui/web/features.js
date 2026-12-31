@@ -14,6 +14,7 @@ function row(x,mode){
    meta=x.type==='project'?x.line:x.type==='personal'?'本机待办':x.type==='jobs'?[x.jobcat,x.subcat,locationText||'城市未注明'].filter(Boolean).join(' · '):
     dir?x.window:[schoolName(x),x.category==='其他'?'':x.category,x.published_at&&short(x.published_at)+' 发布',x.atts?.length&&x.atts.length+' 个附件'].filter(Boolean).join(' · ')
    if(x.archived)meta='已存档 · '+(meta||'')
+   else if(retained(x))meta=['上次资料',x.verified_at&&short(x.verified_at)+' 核验',meta].filter(Boolean).join(' · ')
    if(e)label=short(e[0])+(eventBefore(e)?' 前 ':' ')+(x.type==='project'?milestone(e):e[2])
    else label=x.type==='project'?scheduleLabel(x):dir?x.category:x.published_at?published(x.published_at)+'发布':'日期未注明'
    if(submitted&&!e)label='暂无后续节点'
@@ -83,7 +84,7 @@ function render(){
  $('#planner').setAttribute('aria-label',v==='opps'?'推荐偏好与近期节点':'日程日历')
  document.title=heading+' · 大学生信息网'
  if(v==='agenda')plan()
- $('footer').innerHTML=('数据更新于 '+snapshot)+'　具体安排以原文为准。 <button class="link" data-settings>来源与备份</button>'
+ $('footer').innerHTML=('数据版本 '+snapshot)+'　具体安排以原文为准。 <button class="link" data-settings>来源与备份</button>'
  if(v==='opps'){renderOffers(root);return}
  if(v==='soon'){
    const items=uniqueItems(agenda()).filter(x=>diff(x.deadline)<3)

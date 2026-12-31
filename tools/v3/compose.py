@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE / 'rules'))
 from student_rules import classify_notice, non_student_topic
 from notice_brief import student_brief
 from schedules import REVIEW_ONLY, annotate, describe, expired, infer_application, review
+from freshness import mark, order_sources, stamp as check_day, summarize, totals
 
 MOE = 'https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/A03/202606/t20260618_1441074.html'
 TZ = timezone(timedelta(hours=8))
@@ -92,21 +93,18 @@ def build(old, schools, raw, indexed, today, moment=None):
         record=raw['schools'].get(code,{})
         extra=indexed.get(code,{})
         local=old['notices'].get(code,[])
-        previous=old_school.get('fetched','')
         checked=record.get('checkedAt','')
         seen=set()
         rows=[]
         school={k:v for k,v in entry.items() if k!='ref'}
-        fresh=record.get('status')=='ok'
-        extra_live=any(i.get('verified_at','')[:10]==day for i in extra.get('items',[]))
-        local_live=bool(local and previous==day and old_school.get('ok'))
-        source_status='ready' if (fresh or extra_live or local_live) else 'stale' if record.get('status')=='stale' or local or extra.get('items') else 'failed' if school.get('site') and checked else 'pending'
+        readable=record.get('status')=='ok' and check_day(checked,day)==day
         sources=[{k:r[k] for k in ('name','url','status','count') if k in r} for r in record.get('sources',[]) if web(r.get('url'))]
         entry_rows=[(r,'legacy') for r in local]+[(r,'campus') for r in record.get('items',[])]+[(r,'reviewed') for r in extra.get('items',[])]
         retired={urlkey(url) for url in record.get('retired',[]) if web(url)}
-        for source,kind_source in entry_rows:
+        for source,kind_source,when,live in order_sources(entry_rows,old_school,record,day):
             title=clean(source.get('title')); url=source.get('url',''); stamp=source.get('published_at','')
             if not title or not web(url) or not archive_floor<=stamp<=day:continue
+            readable=readable or live
             link=urlkey(url)
             name_key=re.sub(r'[\s　]+','',title)
             if link in seen or name_key in seen or link in retired or non_student_topic(title):continue
@@ -122,9 +120,6 @@ def build(old, schools, raw, indexed, today, moment=None):
                 item_id=saved_id if re.fullmatch(r'[A-Za-z0-9_-]{1,120}',saved_id) else 'sx_'+hashlib.sha256((code+'|'+url).encode()).hexdigest()[:20]
                 row={k:source[k] for k in ['title','url','source','source_url','published_at','stale'] if k in source}
                 row.update(id=item_id,events=source.get('events',[]),group='学校通知',audience=['学生'])
-                row['verified_at']=(source.get('verified_at') or record.get('lastSuccessAt') or checked)[:10]
-                if (kind_source=='campus' and record.get('status')=='stale') or (kind_source=='reviewed' and not fresh and row['verified_at']<day):
-                    row['stale']=True
                 if source.get('deadline'):
                     row['deadline']=source['deadline']
                     if not row['events']:
@@ -135,11 +130,12 @@ def build(old, schools, raw, indexed, today, moment=None):
                     annotate(row,infer_application(source.get('schedule_text') or body))
                 row['summary']=source.get('brief') or student_brief(title,body) or student_facts(body)
             else:row=dict(source)
+            mark(row,when,live)
             row.update(school_code=code,category=result['category'],scope=result['scope'],relevance=result['reason'])
             if kind_source=='reviewed':
                 column=source.get('source_url') or url
                 if web(column) and not any(s['url']==column for s in sources):
-                    sources.append({'url':column,'name':source.get('source') or entry['name'],'status':'verified','count':1})
+                    sources.append({'url':column,'name':source.get('source') or entry['name'],'status':'verified' if live else 'retained','count':1})
             annotate(row,rule)
             if row.get('deadline') and row.get('events') and all(e[2]=='相关日期' for e in row['events']):
                 row.pop('deadline',None)
@@ -171,7 +167,9 @@ def build(old, schools, raw, indexed, today, moment=None):
         rows=relevant or rows[:8]
         notices[code]=rows
         school.update(archive_only=archive_only,recent_notice_count=len(current_rows))
-        school.update(ok=source_status=='ready',source_status=source_status,checked_at=checked,fetched=(checked if fresh else day if extra_live else max(previous,record.get('lastSuccessAt') or '',max((r.get('verified_at','') for r in extra.get('items',[])),default='')))[:10],sources=sources,notice_count=len(rows),root=code=='xjtu')
+        school.update(sources=sources,root=code=='xjtu')
+        summarize(school,rows,readable,checked,day)
+        source_status=school['source_status']
         if not rows and source_status=='pending':
             school['source_note']='暂未核实该校独立的学生通知栏目，未混入其他院校的公告。'
         if not rows and source_status=='failed':
@@ -179,7 +177,6 @@ def build(old, schools, raw, indexed, today, moment=None):
         if record.get('partial'):school['partial']=True
         if old_school.get('short'):school['short']=old_school['short']
         school_rows.append(school)
-        summary['readable']+=school['ok']
         summary['with_notices']+=bool(rows)
         summary['notices']+=len(rows)
         summary['with_recent_notices']+=bool(current_rows)
@@ -187,6 +184,14 @@ def build(old, schools, raw, indexed, today, moment=None):
         summary['archive_only_schools']+=archive_only
         summary['source_rows']+=len(sources)
     if len({s['code'] for s in schools})!=len(schools) or not school_rows:raise ValueError('Invalid school directory')
+    # A curated project may have a second ID in the notices feed, with its own verification time.
+    for project in projects+follow_up:
+        if 'verified_at' in project:continue
+        linked=[r for r in notices.get(project['school_code'],[]) if r.get('related_project_id')==project['id'] or urlkey(r['url'])==urlkey(project['url'])]
+        if linked:
+            project['verified_at']=max(r['verified_at'] for r in linked)
+            if all(r.get('stale') for r in linked):project['stale']=True
+    summary.update(totals(school_rows))
     return {**old,'schema':3,'date':day,'generated_at':moment.isoformat(timespec='seconds'),'legacy_date':old['date'],'rules_revision':RULE_REVISION,'schools':school_rows,'notices':notices,'projects':projects,'follow_up':follow_up,'jobs':jobs,'coverage':summary,'directory':{'as_of':'2026-06-17','source':MOE}}
 if __name__=='__main__':
     ap=argparse.ArgumentParser()

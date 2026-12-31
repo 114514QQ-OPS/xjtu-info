@@ -12,7 +12,7 @@ function applyPending(){
  }
  try{
   replaceFeed(pendingFeed);rawFeed=pendingFeed
-  feedStatus='已更新至 '+snapshot
+  feedStatus='已同步数据版本 '+snapshot
   try{localStorage.setItem(cacheKey,rawFeed)}catch{feedStatus+='，本次更新未能缓存'}
  }catch{
   replaceFeed(saved);feedStatus='更新异常，沿用 '+snapshot
@@ -33,7 +33,7 @@ async function syncFeed(manual){
   const d=validateFeed(await readPublic('data/workspace-v3.json',manual))
   if(fresher({date:snapshot,generated_at:D.generated_at},d)){feedStatus='沿用较新的本机数据 '+snapshot;return}
   const json=JSON.stringify(d)
-  if(json===rawFeed){feedStatus='数据已核对 · '+snapshot;return}
+  if(json===rawFeed){feedStatus='数据版本 '+snapshot;return}
   pendingFeed=json
   if(panel.open)feedStatus='关闭弹窗后更新至 '+d.date
   applyPending()
