@@ -90,7 +90,7 @@ def annotate(row, rule):
     """Use reviewed dates for both views, including overrides that withdraw a wrong date."""
     if not rule:
         return
-    if rule.get('state') in REVIEW_ONLY:
+    if rule.get('state') in REVIEW_ONLY or 'events' in rule:
         for key in ('deadline','deadline_time','before_date','days_left'):
             row.pop(key,None)
         row['events']=[]

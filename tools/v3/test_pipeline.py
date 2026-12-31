@@ -2,7 +2,7 @@ import unittest
 from datetime import date, datetime
 
 from compose import RULE_REVISION, TZ, build, verified_deadline
-from refresh import prior_state, up_to_date
+from refresh import prior_state, retain_details, up_to_date
 from schedules import VERIFIED, annotate, expired, infer_application, review
 from student_rules import classify_notice
 
@@ -77,6 +77,24 @@ class SnapshotTests(unittest.TestCase):
                       '关于开展毕业生离校宿舍专项检查及封存工作的通知','学校推普团队获社会实践优秀团队并收到来信表扬']:
             self.assertFalse(classify_notice(title,'请学生报名')['keep'])
         self.assertTrue(classify_notice('关于开展大学生数学竞赛报名的通知','全日制本科生可报名。')['keep'])
+
+    def test_same_article_fallback(self):
+        common={'school_code':'a','url':'https://a.example.edu/notice/1','published_at':'2026-12-20','title':'答疑安排'}
+        before={'notices':{'a':[dict(common,excerpt='摘录',summary='摘要',atts=[{'url':'https://a.example.edu/a.pdf'}],deadline='2026-12-20')]}}
+        cached=dict(common,stale=True)
+        current=dict(common,summary='新摘要')
+        different=dict(common,stale=True,published_at='2026-12-22')
+        retain_details({'notices':{'a':[cached,current]},'projects':[different]},before)
+        self.assertEqual(cached['excerpt'],'摘录')
+        self.assertTrue(cached['atts'])
+        self.assertNotIn('deadline',cached)
+        self.assertEqual(current['summary'],'新摘要')
+        self.assertNotIn('excerpt',current)
+        self.assertNotIn('excerpt',different)
+        event={'deadline':'2027-01-09','before_date':True}
+        annotate(event,{'events':[['2027-01-08','','答疑']]})
+        self.assertNotIn('deadline',event)
+        self.assertNotIn('before_date',event)
 
     def test_school_status_and_carryover(self):
         base={'date':'2026-12-29','schools':[],'notices':{},'projects':[],'jobs':[],'exam':[],'contest':[],'grad':[],'sources':[]}

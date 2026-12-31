@@ -25,6 +25,22 @@ def prior_state(feed):
         schools[code]={'name':school['name'],'items':retained,'checkedAt':school.get('checked_at',''),'lastSuccessAt':school.get('fetched',''),'sources':[]}
     return {'schema':1,'schools':schools}
 
+def retain_details(feed,previous):
+    """Restore only previously published details for the same article, never old dates."""
+    if not previous:
+        return
+    def key(x):
+        return (x.get('school_code'),x.get('url'),x.get('published_at'),x.get('title'))
+    old={key(n):n for rows in previous['notices'].values() for n in rows}
+    for row in [n for group in feed['notices'].values() for n in group]+feed['projects']:
+        original=old.get(key(row))
+        if not original:continue
+        # Freshly published text and attachments take precedence over cached copies.
+        fields=('summary','excerpt','atts','res','material','where','who') if row.get('stale') else ('summary',)
+        for name in fields:
+            if not row.get(name) and original.get(name):
+                row[name]=original[name]
+
 def up_to_date(previous,legacy,day):
     return bool(previous and previous.get('date')==day and previous.get('legacy_date')==legacy.get('date')
                 and previous.get('rules_revision')==RULE_REVISION and previous.get('coverage',{}).get('notices'))
@@ -57,6 +73,7 @@ def refresh(root, raw_override=None, if_needed=False):
                 campus['items'].extend(i for i in prior['schools'][code]['items'] if i['url'] not in seen)
         now=datetime.now(TZ)
         feed=build(legacy,schools,records,read(HERE/'reviewed.json'),now.date(),moment=now)
+        retain_details(feed,previous)
         if not feed['coverage']['notices']:
             raise ValueError('No student notices, preserving the last published snapshot')
         save(dest,feed)
