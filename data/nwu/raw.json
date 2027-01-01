@@ -5,7 +5,7 @@
   "short": "西大",
   "city": "西安"
  },
- "fetched_at": "2026-12-31",
+ "fetched_at": "2027-01-01",
  "sources": [
   {
    "key": "jwc",
@@ -37,7 +37,7 @@
     }
    ],
    "audience": [
-    "大一"
+    "大二"
    ],
    "category": "其他",
    "source": "教务处",
