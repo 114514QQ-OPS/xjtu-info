@@ -1,4 +1,4 @@
-const CACHE='xjtu-info-v3-shell-30003'
+const CACHE='xjtu-info-v3-shell-30004'
 const root=self.registration.scope
 const home=new URL('index.html',root).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{

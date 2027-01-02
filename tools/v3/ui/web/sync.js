@@ -38,6 +38,7 @@ async function syncFeed(manual){
   if(panel.open)feedStatus='关闭弹窗后更新至 '+d.date
   applyPending()
  }catch{feedStatus='连接失败，沿用 '+snapshot}
+ finally{finishInitialLink?.()}
 }
 let versionReply
 window.campusUpdate=(code,ready)=>{

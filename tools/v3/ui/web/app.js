@@ -141,10 +141,12 @@ panel.addEventListener('close',()=>{
  }catch{}
  render()
 })
+// Keep already shared links to notices merged into a single canonical entry.
+const mergedNotices=new Map([['sx_c638bef2a0095a306d0b','sx_687d2609cb3600eb89a1']])
 function openHash(){
  const key=new URLSearchParams(location.hash.slice(1)).get('id')
  if(!key)return
- const item=(page==='school'&&current().find(x=>x.id===key))||byId.get(key)
+ const item=(page==='school'&&current().find(x=>x.id===key))||byId.get(key)||byId.get(mergedNotices.get(key))
  if(item)detail(item)
  else toast('当前数据中未找到这条信息')
 }
@@ -181,4 +183,34 @@ function setSearchLabel(){
  q.setAttribute('list',page==='opps'?'op-search-empty':'history')
 }
 setSearchLabel();shortSearch.addEventListener('change',setSearchLabel)
-recordQuery();render();openHash()
+// Resolve a shared ID against the first checked feed, before a dialog can pin
+// an obsolete numeric row. Ordinary visits and local files need no wait.
+let finishInitialLink
+function startInitialLink(){
+ if(standalone||!new URLSearchParams(location.hash.slice(1)).get('id'))return openHash()
+ const href=location.href,watch=new AbortController()
+ const options={capture:true,signal:watch.signal}
+ const loading='正在加载分享的内容…'
+ const hint=setTimeout(()=>{toast(loading);clearTimeout(timer)},350)
+ function stop(){
+  watch.abort();clearTimeout(hint);finishInitialLink=null
+  if($('#feedback').textContent===loading)$('#feedback').classList.remove('show')
+ }
+ function cancel(){
+  stop()
+  if(location.href===href)history.replaceState(null,'',href.split('#')[0])
+ }
+ // A later user choice wins, even if the user closes it before sync completes.
+ document.addEventListener('click',e=>{
+  if(e.target.closest('button,a,input,select,textarea'))cancel()
+ },options)
+ document.addEventListener('input',cancel,options)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()},options)
+ window.addEventListener('popstate',stop,options)
+ window.addEventListener('hashchange',stop,options)
+ finishInitialLink=()=>{
+  stop()
+  if(location.href===href&&!panel.open)openHash()
+ }
+}
+recordQuery();render();startInitialLink()
