@@ -199,6 +199,54 @@ class SnapshotTests(unittest.TestCase):
         self.assertFalse(removed['projects'])
         self.assertFalse(removed['notices']['a'])
 
+class EditorialRegressionTests(unittest.TestCase):
+    def test_current_student_actions_with_administrative_titles(self):
+        for subject,body in [
+                ('关于预订第二学期春季教材的通知','各班教材负责人统一预订，不接受单独个人预订。'),
+                ('本科生形势与政策线上课开课通知','请同学们完成视频后的作业。'),
+                ('关于启动本科生劳动教育的通知','本科生需完成32学时方可毕业。')]:
+            self.assertTrue(classify_notice(subject,body)['keep'])
+        self.assertFalse(classify_notice('关于预订春季教材的通知','各院系请统一报送教材目录。')['keep'])
+
+    def test_employer_only_and_student_instructions_differ(self):
+        name='2027届毕业生综合类双选会邀请函'
+        office='尊敬的用人单位，请提前报名，每家参会单位限两人。'
+        self.assertFalse(classify_notice(name,office)['keep'])
+        for text in ['学生参会方式：请扫码登录。','求职者参会方式：请选择岗位。']:
+            self.assertTrue(classify_notice(name,office+text)['keep'])
+
+    def test_accounting_and_recaps_are_not_calls_for_entries(self):
+        from student_rules import non_student_topic
+        for title in ['关于划拨省级大学生创新训练计划项目经费的通知','创业学院一行参加骨干培训班','以心迎新 共启新程 | 2026级新生报到现场']:
+            self.assertTrue(non_student_topic(title))
+        self.assertFalse(non_student_topic('新生报到现场办理流程及注意事项'))
+        self.assertFalse(non_student_topic('大学生创新训练计划项目申报通知'))
+
+    def test_reviewed_schedule_mirrors_and_conflicts(self):
+        mirror=VERIFIED['https://jiaowu.nwpu.edu.cn/info/1158/31298.htm']
+        self.assertEqual(len(mirror['events']),9)
+        self.assertEqual(mirror['events'],VERIFIED['https://jiaowu.nwpu.edu.cn/info/1164/31288.htm']['events'])
+        for code in ('6647','6657'):
+            link='https://iceo.xisu.edu.cn/info/1061/'+code+'.htm'
+            row=dict(url=link,published_at='2026-12-31',events=[],deadline='2027-03-11')
+            self.assertFalse(review(row,'other'))
+            annotate(row,review(row,VERIFIED[link]['school']))
+            self.assertNotIn('deadline',row)
+            self.assertEqual(row['date_status'],'conflict')
+        events=VERIFIED['https://jwc.xjtu.edu.cn/info/1093/10751.htm']['events']
+        self.assertEqual(len(events),10)
+        self.assertFalse(any(e[1]=='创新港' and e[3]=='19:00' for e in events))
+
+    def test_only_confirmed_reposts_merge(self):
+        from compose import merge_reposts
+        base=dict(related_project_id='opp_tt',school_code='xjtu')
+        a=dict(base,url='https://jwc.xjtu.edu.cn/info/1091/10697.htm',source='教务处')
+        b=dict(base,url='https://tuanwei.xjtu.edu.cn/passage?id=4820',source='校团委')
+        extra=dict(base,url='https://example.edu.cn/addendum')
+        self.assertEqual(merge_reposts([b,extra,a]),[extra,a])
+        self.assertEqual(a['res'][0]['url'],b['url'])
+        self.assertEqual(merge_reposts([dict(a,stale=True),b]),[b])
+
 if __name__=='__main__':
     unittest.main()
 

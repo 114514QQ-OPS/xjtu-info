@@ -54,6 +54,19 @@ def student_facts(body):
     if materials:info.append('相关材料包括'+'、'.join(materials[:3]))
     if systems:info.append('涉及平台为'+'、'.join(systems[:2]))
     return '。'.join(info)+'。' if info else ''
+
+def merge_reposts(rows):
+    """Only combine the verified twin announcements, never other rounds or addenda."""
+    urls=('https://jwc.xjtu.edu.cn/info/1091/10697.htm','https://tuanwei.xjtu.edu.cn/passage?id=4820')
+    pair={row['url']:row for row in rows if row.get('related_project_id')=='opp_tt'
+          and row.get('school_code')=='xjtu' and row['url'] in urls}
+    if len(pair)!=2:return rows
+    main,other=(pair[url] for url in urls)
+    if main.get('stale') and not other.get('stale'):main,other=other,main
+    links=[r for r in (main.get('res') or []) if r.get('url') not in urls]
+    main['res']=[*links,dict(name=other['source']+'原文',url=other['url'])]
+    return [row for row in rows if row is not other]
+
 def build(old, schools, raw, indexed, today, moment=None):
     moment=moment or datetime.combine(today, datetime.min.time(),tzinfo=TZ)
     day=today.isoformat()
@@ -79,6 +92,7 @@ def build(old, schools, raw, indexed, today, moment=None):
     jobs=[]
     for original in old['jobs']:
         job=dict(original)
+        if job.get('is_new') and job.get('published_at')!=day:job['is_new']=False
         if job.get('deadline') and expired(job,moment):
             continue
         if job.get('opptype'):
@@ -110,6 +124,7 @@ def build(old, schools, raw, indexed, today, moment=None):
             if link in seen or name_key in seen or link in retired or non_student_topic(title):continue
             body=clean(source.get('excerpt') or source.get('summary'))
             rule=review(source,code)
+            if rule.get('exclude'):continue
             result=source.get('reviewed') if kind_source=='reviewed' or (kind_source=='campus' and (source.get('stale') or record.get('status')=='stale')) else None
             if not result:
                 result=classify_notice(title,body,source=source.get('source',''),school=code)
@@ -160,6 +175,7 @@ def build(old, schools, raw, indexed, today, moment=None):
             project=dict(row,opptype=kind,group='机会',offerOrder=2,tags=[TAGS[kind]],line=entry['name']+' · '+kind,availability=describe(row,moment),brief='' if row.get('note') else row.get('summary',''),who=row.get('who') or '参加资格与提交要求见校方原文。')
             projects.append(project)
             by_url[link]=project
+        rows=merge_reposts(rows)
         rows.sort(key=lambda r:r['published_at'],reverse=True)
         current_rows=[r for r in rows if r['published_at']>=recent]
         relevant=[r for r in rows if r['published_at']>=recent or any(e[0]>=day for e in r['events'])]

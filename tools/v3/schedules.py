@@ -94,7 +94,7 @@ def annotate(row, rule):
         for key in ('deadline','deadline_time','before_date','days_left'):
             row.pop(key,None)
         row['events']=[]
-    for key in ('deadline','deadline_time','before_date','events','opens','who','where','note'):
+    for key in ('deadline','deadline_time','before_date','events','opens','who','where','note','summary'):
         if key in rule:
             row[key]=rule[key]
     if rule.get('state'):

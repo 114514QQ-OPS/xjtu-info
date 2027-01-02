@@ -168,6 +168,9 @@ def _main_body(title: str, raw_body: str) -> str:
 def non_student_topic(title):
     """Exclude department project calls and retrospective stories, including cached ones."""
     return bool(re.search(
+        r"(?:关于)?划拨.{0,36}(?:创新训练|大创).{0,14}项目经费的通知$|"
+        r"(?:学院|部门|学校)一行(?:赴.{0,12})?参加.{0,45}培训班$|"
+        r"(?:迎新|迎新纪实).{0,45}新生报到现场$|"
         r"本科生学科竞赛申报工作|宿舍专项检查及封存工作|团队获.{0,80}优秀团队|收到来信表扬|"
         r"两位.{0,14}奖学金获得者的|^(?:我校|我院)组织.{1,40}赴.{1,20}参加.{0,8}招聘会$",
         _clean(title, 350)))
@@ -200,7 +203,12 @@ def classify_notice(title, body="", *, source="", school="") -> dict:
     actor = DIRECT_ACTION.search(body)
     schedule = SCHEDULE.search(body)
     student_job_steps = re.search(r"学生参会方式|毕业生参会方式|求职者参会指引|(?:求职学生|毕业生)[^。；]{0,20}(?:投递简历|申请岗位|浏览岗位)", body)
-    if ("招聘会" in title or "双选会" in title) and EMPLOYER_INVITE.search(body[:700]) and not (actor or student_job_steps):
+    if re.search(r'招聘会|双选会|就业服务.{0,25}邀请函',title) and not (student_job_steps or re.search(
+            r'(?:求职者|应聘者|学生|毕业生)(?:报名|入场|参会)(?:流程|方式|指南|须知)|(?:求职者|同学|毕业生)(?:请|可|需|须).{0,25}(?:扫码|入场|投递|报名)',body)
+    ) and re.search(r'单位入校招聘须知|用人单位.{0,14}(?:预[约订]|报名|注册)|企业订展|每家参会单位|招聘代表.{0,18}(?:报到|签到)',body):
+        result.update(audience="staff",reason="仅提供用人单位报名和展位安排")
+        return result
+    if ("招聘会" in title or "双选会" in title) and EMPLOYER_INVITE.search(body[:700]) and not (actor or student_job_steps or "求职者参会方式" in body):
         result.update(audience="staff", reason="招聘会正文邀请用人单位参展")
         return result
     if PROC.search(title) and not actor:
@@ -217,7 +225,13 @@ def classify_notice(title, body="", *, source="", school="") -> dict:
     if not opportunity and intern_ad:
         opportunity = ("实习", "实习就业")
     reason = None
-    if (opportunity and (OP_ANNOUNCEMENT.search(title) or OP_SIGNUP.search(body))
+    if ("线上课开课" in title and re.search(r'同学|本科生',body) and re.search(r'课后作业|视频后的作业|专题.{0,10}学习',body)):
+        category,reason="选课考试","面向学生开放的线上课程和作业要求"
+    elif ('本科生劳动教育' in title and '学时' in body and '本科生' in body and '毕业' in body):
+        category,reason="选课考试","本科生劳动教育修读与毕业要求"
+    elif (re.search(r'预订.{0,22}教材',title) and re.search(r'以班为单位|各班教材',body) and '不接受单独个人预订' in body):
+        category,reason="选课考试","学生需向本班教材负责人登记"
+    elif (opportunity and (OP_ANNOUNCEMENT.search(title) or OP_SIGNUP.search(body))
             and (ELIGIBLE_OP_WORDS.search(title) or STUDENT_ELIGIBLE.search(body) or actor or intern_ad
                  or OP_PARTICIPATION.search(body) or (INVITATION.search(title) and re.search(STUDENT, title)))):
         category = opportunity[1]

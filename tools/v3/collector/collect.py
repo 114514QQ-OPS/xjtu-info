@@ -39,7 +39,7 @@ SKIPPATH = re.compile(r'/(?:admin|login(?:_[^/]*)?|authserver|sso|oauth|logout|v
 NOTICE = re.compile(r'通知公告|公告通知|教务通知|教学通知|通知通告|学生公告|学生通知|综合通知|通知栏|下载中心|公示公告|通知公示|公告公示|学校公告|校园公告|通知|通告|考试安排')
 DEPT = re.compile(r'教务处|教务部|本科生院|本科生教育|本科教学|学生工作部|学生工作处|学生处|学工部|学工处|团委|国际交流|创新创业学院|校团委|国际合作与交流处|招生就业处|就业指导中心')
 ORG = re.compile(r'^机构设置$|^组织机构$|^管理机构$|^党政机构$|^职能部门$|^机构导航$|^二级部门$|^机构一览$|^管理部门$|^部门网站$')
-CAND = re.compile(r'报名|申报|选拔|补选|选课|补考|缓考|考试|准考证|参赛|竞赛|大赛|招募|研究生|大学生|本科生|专科生|毕业生|学位|高职|学生证|毕业|资助|奖学金|助学|公派|交换生|留学|创业|实习|夏令营|征集|创新训练|招新|实践活动|报到|缴费|学分认定|普通话|体测|四六级|四、六级|转专业|讲座|各位同学')
+CAND = re.compile(r'预订.{0,22}教材|线上课开课|报名|申报|选拔|补选|选课|补考|缓考|考试|准考证|参赛|竞赛|大赛|招募|研究生|大学生|本科生|专科生|毕业生|学位|高职|学生证|毕业|资助|奖学金|助学|公派|交换生|留学|创业|实习|夏令营|征集|创新训练|招新|实践活动|报到|缴费|学分认定|普通话|体测|四六级|四、六级|转专业|讲座|各位同学')
 NOISE = re.compile(r'采购|中标|招标|邀请招标|成交公告|合同公告|开标|比选公告|征集供应商|施工|调研座谈|中心组|党委理论|院长论坛|考察交流|慰问|教师招聘|师资招聘|教师教学竞赛|教师教学创新|教师培训|教职工|师德师风|教改项目|教学成果奖|教学改革研究|教师资格认定|采购意向|人才招聘|引进人才|职称评审')
 STORY = re.compile(r'圆满|隆重|成功举行|成功举办|顺利召开|顺利举行|举办了|新闻动态|获佳绩|荣获|巡察|召开.*会议|座谈会在|推进会在|调研|签约仪式|活动纪实|赛场风采|喜讯|微视频|喜报')
 DATE_PAT = re.compile(r'(?<!\d)(20[12]\d)\s*[年./-]\s*(0?[1-9]|1[0-2])\s*[月./-]\s*(0?[1-9]|[12]\d|3[01])(?:日)?(?!\d)')
@@ -393,10 +393,14 @@ def collect(school,prev,args,hints):
     diagnostics['listed']=len(cands)
     for direct in hint.get('direct',[]):
         url=safe_link(direct.get('url',''),site,allowed)
-        if not url or url in cands:continue
+        if not url:continue
+        # A reviewed link is still checked against the live title, date and site rules.
+        # Give this small set a slot only while the stated action is relevant.
+        active=direct.get('recheck_until','')>=DATE.isoformat()
+        if url in cands and not active:continue
         t=direct.get('title','')
         if 7<=len(t)<=130 and CAND.search(t) and not NOISE.search(t):
-            cands[url]=(6,'',t,url,direct.get('source','校方公告原文'),url)
+            cands[url]=(13 if active else 6,'',t,url,direct.get('source','校方公告原文'),url)
     diagnostics['candidate_count']=len(cands)
     read=0
     failed_articles=set()
